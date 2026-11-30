@@ -244,7 +244,7 @@ const DEFAULTS=[
   rules:[R_({ageFrom:0.5,ageTo:2,kind:'mg',min:15,max:15,times:2}),R_({ageFrom:2,ageTo:12,kind:'mg',min:30,max:30,times:2}),R_({label:'12歳以上・成人',ageFrom:12,kind:'mg',min:60,max:60,times:2})],
   memo:SRC+'用時懸濁。症状により適宜増減。'},
  {id:'s14',name:'プランルカストDS10%「日医工」',generic:'プランルカスト水和物',form:'散剤・DS',strengths:[100],unit:'g',split:'free',yj:['4490017R1173'],
-  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:7,max:10,times:2,maxDayKg:10,maxDay:450,note:'通常1日7mg/kg（朝食後・夕食後）、1日最高10mg/kg'})],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:7,max:7,times:2,maxDayKg:10,maxDay:450,note:'朝食後・夕食後。年齢・症状により適宜増減、1日最高10mg/kg'})],
   memo:SRC+'成人の通常量450mg/日（DS 4.5g/日）を超えない。用時懸濁。'},
  {id:'s15',name:'メラトベル顆粒小児用0.2%',generic:'メラトニン',form:'散剤・DS',strengths:[2],unit:'g',split:'free',yj:['1190028D1026'],
   rules:[R_({label:'小児',ageTo:16,kind:'mg',min:1,max:4,times:1,maxDay:4,note:'通常1日1回1mg 就寝直前。1日1回4mgを超えない'})],
@@ -349,7 +349,7 @@ const DEFAULTS=[
          R_({ind:'増量',label:'18歳以上',ageFrom:18,kind:'mg',basis:'day',min:80,max:80,times:1,note:'1日80mgまでの増量は1週間以上の間隔。1日1回又は2回'}),
          R_({ind:'維持',label:'18歳以上',ageFrom:18,kind:'mg',basis:'day',min:80,max:120,times:1,maxDay:120,note:'1日80〜120mgで維持。80mgからの増量は2週間以上の間隔。1日1回又は2回。最高120mg'})],
   memo:SRC+'1mL中アトモキセチン4mg。6歳未満の有効性・安全性は未確立。適応ボタンの「開始／増量／維持」で段階を切り替え。MAO阻害剤併用・重篤な心血管障害・褐色細胞腫・閉塞隅角緑内障は禁忌。'}
-].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:16,...d}));
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:17,...d}));
 const REMOVED=['s3','s12','s17','s18']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ // 統合して無くなったサンプル
 
 const $=s=>document.querySelector(s);
@@ -617,7 +617,7 @@ function rxCheck(card){
   const c=calc(d,R,w);let msg=[],ok=true;const tol=1.001;
   if(!c.err){
     const ref=R.basis==='day'?day:dose,rr=R.basis==='day'?c.day:c.dose;
-    if(rr){if(ref<rr[0]/tol){ok=false;msg.push('常用量より少ない')}if(ref>rr[1]*tol){ok=false;msg.push('常用量より多い')}}
+    if(rr){const pc=v=>`（${v>0?'+':''}${Math.round(v*100)}%）`;if(ref<rr[0]/tol){ok=false;msg.push('常用量より少ない'+pc(ref/rr[0]-1))}if(ref>rr[1]*tol){ok=false;msg.push('常用量より多い'+pc(ref/rr[1]-1))}}
   }
   if(R.maxDose&&dose>R.maxDose*tol){ok=false;msg.push(`1回上限 ${r(R.maxDose)}mg 超過`)}
   if(R.maxDay&&day>R.maxDay*tol){ok=false;msg.push(`1日上限 ${r(R.maxDay)}mg 超過`)}
