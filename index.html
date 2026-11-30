@@ -198,10 +198,10 @@ const DEFAULTS=[
          R_({ind:'急性上気道炎',label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:300,max:500,maxDay:1500,note:'頓用。原則1日2回まで、1日最大1500mg'})],adult:4000,
   memo:SRC+'小児：1日総量60mg/kgを限度、かつ1回500mg・1日1500mgまで（7.2）。アスピリン喘息（既往含む）は1回300mg以下。空腹時の投与は避けることが望ましい。'},
  {id:'s2',name:'アンヒバ坐剤小児用',generic:'アセトアミノフェン',form:'坐剤',
-  specs:[S_({label:'50mg',mg:50,unit:'個',split:'half',yj:'1141700J1045'}),S_({label:'100mg',mg:100,unit:'個',split:'half',yj:'1141700J2130'}),S_({label:'200mg',mg:200,unit:'個',split:'half',yj:'1141700J3110'})],
+  specs:[S_({label:'50mg',mg:50,unit:'個',split:'twothird',yj:'1141700J1045'}),S_({label:'100mg',mg:100,unit:'個',split:'twothird',yj:'1141700J2130'}),S_({label:'200mg',mg:200,unit:'個',split:'twothird',yj:'1141700J3110'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:15,maxDose:500,maxDay:1500,maxDayKg:60,note:'投与間隔4〜6時間以上。1回最大500mg・1日最大1500mg'})],adult:null,
   memo:SRC+'1日総量60mg/kgを限度、かつ1回500mg・1日1500mgまで。アスピリン喘息（既往含む）は1回300mg以下。'},
- {id:'s4',name:'ツロブテロールテープ「久光」',generic:'ツロブテロール',form:'テープ',
+ {id:'s4',name:'ツロブテロールテープ「久光」',generic:'ツロブテロール',form:'テープ',noAlt:true,
   specs:[S_({label:'0.5mg',mg:0.5,unit:'枚',split:'none',yj:'2259707S1217'}),S_({label:'1mg',mg:1,unit:'枚',split:'none',yj:'2259707S2213'}),S_({label:'2mg',mg:2,unit:'枚',split:'none',yj:'2259707S3210'})],
   rules:[R_({ageFrom:0.5,ageTo:3,kind:'mg',min:0.5,max:0.5,times:1}),R_({ageFrom:3,ageTo:9,kind:'mg',min:1,max:1,times:1}),R_({ageFrom:9,kind:'mg',min:2,max:2,times:1})],
   memo:'1日1回 胸部・背部・上腕部のいずれかに貼付。'},
@@ -349,7 +349,7 @@ const DEFAULTS=[
          R_({ind:'増量',label:'18歳以上',ageFrom:18,kind:'mg',basis:'day',min:80,max:80,times:1,note:'1日80mgまでの増量は1週間以上の間隔。1日1回又は2回'}),
          R_({ind:'維持',label:'18歳以上',ageFrom:18,kind:'mg',basis:'day',min:80,max:120,times:1,maxDay:120,note:'1日80〜120mgで維持。80mgからの増量は2週間以上の間隔。1日1回又は2回。最高120mg'})],
   memo:SRC+'1mL中アトモキセチン4mg。6歳未満の有効性・安全性は未確立。適応ボタンの「開始／増量／維持」で段階を切り替え。MAO阻害剤併用・重篤な心血管障害・褐色細胞腫・閉塞隅角緑内障は禁忌。'}
-].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:12,...d}));
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:13,...d}));
 const REMOVED=['s3','s12','s17','s18']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ // 統合して無くなったサンプル
 
 const $=s=>document.querySelector(s);
@@ -422,12 +422,19 @@ const key=t=>kata(String(t||'').normalize('NFKC').toLowerCase()).replace(/[\d.]+
 const YJ=v=>String(v||'').normalize('NFKC').toUpperCase().split(/[,、\s]+/).filter(x=>/^[0-9A-Z]{12}$/.test(x));
 
 /* ---------- 量の表示 ---------- */
-const stp=p=>p.split==='none'?1:p.split==='half'?2:0;
+// 分割できる端数：none=整数のみ / half=1/2 / twothird=1/2と2/3（坐剤を2/3に切る等）
+const FR={none:[0],half:[0,.5],twothird:[0,.5,2/3]};
+const fr=p=>FR[p.split]||null;
+const cut=p=>!!fr(p)&&COUNT.includes(p.unit);
+const fmtC=v=>{const i=Math.floor(v+1e-6),f=v-i,t=f<1e-6?'':Math.abs(f-.5)<1e-6?'½':Math.abs(f-2/3)<1e-6?'⅔':r(f,2);return (i||!t?String(i):'')+t};
+// a〜bの範囲で使える量（分割ルールに合う量）
+function cands(p,a,b){const f=fr(p),o=[];if(!f)return o;for(let i=Math.floor(a);i<=Math.ceil(b);i++)f.forEach(x=>{const v=i+x;if(v>1e-9&&v>=a-1e-6&&v<=b+1e-6)o.push(v)});return o.sort((x,y)=>x-y)}
 const usable=(d,hi,R)=>d.specs.filter(p=>(p.maxUse==null||hi<=p.maxUse+1e-9)&&(!R||!(R.only||[]).length||R.only.includes(sn(p))));
-const divisible=(p,c)=>{const m=stp(p);return c>0&&(!m||Math.abs(c*m-Math.round(c*m))<1e-6)};
+const divisible=(p,c)=>c>0&&(!fr(p)||cands(p,c,c).length>0);
 // 割り切れる量の候補
-function nice(p,a,b){const m=stp(p);if(!m||!COUNT.includes(p.unit))return '';const o=[];for(let k=Math.ceil(a*m-1e-9);k<=Math.floor(b*m+1e-9)&&o.length<4;k++)if(k>0)o.push(r(k/m,1)+p.unit);return o.length?'◎ '+o.join('・'):''}
-const cf=(p,c)=>p.label?`${esc(p.label)} ${r(c,2)}${esc(p.unit)}`:`${r(p.mg,3)}mg×${r(c,2)}${esc(p.unit)}`;
+function nice(p,a,b){if(!cut(p))return '';const o=cands(p,a,b).slice(0,4).map(v=>fmtC(v)+p.unit);return o.length?'◎ '+o.join('・'):warn('分割ルールに合う量なし')}
+const cq=(p,c)=>cut(p)?fmtC(c):r(c,2);
+const cf=(p,c)=>p.label?`${esc(p.label)} ${cq(p,c)}${esc(p.unit)}`:`${r(p.mg,3)}mg×${cq(p,c)}${esc(p.unit)}`;
 const warn=t=>`<span style="color:var(--warn)">${t}</span>`;
 // mg範囲を製剤量で表示（大きい数字＋補足）
 function amt(d,lo,hi,title,R){
@@ -437,7 +444,7 @@ function amt(d,lo,hi,title,R){
   if(!ss.length)return fig(rng(lo,hi,2,'mg'),warn('この量で使える規格がありません'));
   if(ss.length===1){const p=ss[0];
     let sub=`${rng(lo,hi,2)} mg ${nice(p,lo/p.mg,hi/p.mg)}`;
-    if(ex&&!divisible(p,lo/p.mg))sub+=' '+warn(p.split==='none'?'分割なしでは割り切れません':'1/2単位で割り切れません');
+    if(ex&&!divisible(p,lo/p.mg))sub+=' '+warn(p.split==='none'?'分割なしでは割り切れません':'分割ルールでは割り切れません');
     return fig(rng(lo/p.mg,hi/p.mg,ud(p.unit),p.unit),sub)}
   let lines=[];
   if(ex){
@@ -528,10 +535,17 @@ const PICK='pedDose.picks.v1';
 const savePicks=()=>save(PICK,picks);
 // 表用の短い製剤量テキスト
 const rt=(a,b,d)=>Math.abs(a-b)<1e-9?r(a,d):r(a,d)+'〜'+r(b,d);
+// まとめ表の量。錠・枚・個・包は分割ルールに合う量だけ出す
 function qtxt(d,lo,hi,R){
   const ss=usable(d,hi,R);if(!ss.length)return `${rt(lo,hi,1)}mg`;
-  if(ss.length===1){const p=ss[0];return `${rt(lo/p.mg,hi/p.mg,ud(p.unit))}${p.unit}`}
-  return ss.map(p=>`${sn(p)} ${rt(lo/p.mg,hi/p.mg,ud(p.unit))}${p.unit}`).join(' / ')}
+  const one=ss.length===1,ex=Math.abs(lo-hi)<1e-9;
+  let it=ss.map(p=>{const a=lo/p.mg,b=hi/p.mg,nm=one?'':sn(p)+' ';
+    if(!cut(p))return {c:a,t:`${nm}${rt(a,b,ud(p.unit))}${p.unit}`};
+    const c=cands(p,a,b);return c.length?{c:c[0],t:`${nm}${c.slice(0,3).map(fmtC).join('・')}${p.unit}`}:null}).filter(Boolean);
+  if(!it.length)return `${rt(lo,hi,1)}mg（分割ルールに合う規格なし）`;
+  if(!ex&&it.some(x=>x.c<=3+1e-9))it=it.filter(x=>x.c<=3+1e-9); // 何個も使う規格は省く
+  if(ex&&it.length>1){it.sort((x,y)=>x.c-y.c);it=[it[0],...(d.noAlt?[]:it.slice(1).filter(x=>x.c<=2+1e-9))]}
+  return it.map(x=>x.t).join(' / ')}
 let ind=load('pedDose.ind.v1',{});
 const inds=d=>[...new Set(d.rules.map(R=>R.ind).filter(Boolean))];
 function hitsOf(d,a,w){const rs=d.rules.map((R,i)=>({R,i,m:match(R,a,w)}));const L=inds(d),v=ind[d.id],okInd=rs.filter(x=>x.m.ok&&x.R.ind).map(x=>x.R.ind);
@@ -621,7 +635,7 @@ function ruleTxt(d,R){const t=[];
   if(R.maxDose)t.push(`1回上限 ${r(R.maxDose)}mg`);if(R.maxDay)t.push(`1日上限 ${r(R.maxDay)}mg`);if(R.maxDayKg)t.push(`1日上限 ${r(R.maxDayKg)}mg/kg`);
   if(R.days)t.push(`${R.days}日`);if((R.only||[]).length)t.push(`使う規格：${esc(R.only.join('・'))}`);if(R.fold)t.push('折りたたみ');
   return t.join(' ／ ')+(R.note?`<div class="hint">${esc(R.note)}</div>`:'')}
-const specTxt=p=>`${esc(sn(p))}：1${esc(p.unit)}＝${r(p.mg,3)}mg${p.split==='none'?'（分割しない）':p.split==='half'?'（1/2まで）':''}${p.maxUse!=null?`（1回${r(p.maxUse)}mgまで）`:''}`;
+const specTxt=p=>`${esc(sn(p))}：1${esc(p.unit)}＝${r(p.mg,3)}mg${p.split==='none'?'（分割しない）':p.split==='half'?'（1/2まで）':p.split==='twothird'?'（1/2・2/3まで）':''}${p.maxUse!=null?`（1回${r(p.maxUse)}mgまで）`:''}`;
 let onlyTodo=true;
 function renderMaster(){
   const todo=drugs.filter(d=>!d.verified).length;
@@ -658,7 +672,7 @@ const specRow=p=>`<div class="spec rg" style="margin-bottom:10px;padding-bottom:
    <label class="hint">名称（任意）<input class="pl" value="${esc(p.label||'')}" placeholder="例: 錠20mg・顆粒"></label>
    ${fi('pm','含量(mg)',p.mg)}
    <label class="hint">単位<select class="pu">${opt(UNITS,p.unit)}</select></label>
-   <label class="hint">分割<select class="ps">${sopt([['none','しない'],['half','1/2まで'],['free','自由']],p.split)}</select></label>
+   <label class="hint">分割<select class="ps">${sopt([['none','しない'],['half','1/2まで'],['twothird','1/2・2/3まで'],['free','自由']],p.split)}</select></label>
    ${fi('px','使える1回量の上限(mg)',p.maxUse,'制限なし')}
    <label class="hint">YJコード<input class="py" value="${esc(p.yj||'')}"></label>
    <button class="btn danger" type="button" data-delspec style="align-self:end">削除</button></div>`;
