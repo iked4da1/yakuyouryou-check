@@ -567,7 +567,7 @@ function summary(a,w){
     (hits.some(x=>!x.R.fold)?hits.filter(x=>!x.R.fold):hits).forEach(x=>{const c=calc(d,x.R,w);
       rows.push(`<tr><td><a href="#d-${esc(d.id)}">${esc(d.name)}</a>${x.R.ind||x.R.label?`<div class="s hint">${esc([x.R.ind,x.R.label].filter(Boolean).join(' '))}</div>`:''}</td>
         <td>${c.dose?esc(qtxt(d,c.dose[0],c.dose[1],x.R)):'–'}</td>
-        <td>${c.day?esc(qtxt(d,c.day[0],c.day[1],x.R))+(x.R.times?`<div class="s hint">分${x.R.times}</div>`:''):freqTxt(x.R)?`<span class="hint">${esc(freqTxt(x.R))}</span>`:'–'}</td>
+        <td>${c.day?esc(qtxt(d,c.day[0],c.day[1],x.R))+(x.R.times?`<div class="s hint">分${x.R.times}</div>`:freqTxt(x.R)?`<div class="s hint">${esc(freqTxt(x.R))}</div>`:''):freqTxt(x.R)?`<span class="hint">${esc(freqTxt(x.R))}</span>`:'–'}</td>
         <td class="n">${x.R.days?x.R.days+'日':'–'}</td></tr>`)})});
   return `<div class="sec" style="border-top:0;padding-top:0"><h3>まとめ（${picks.length}剤）</h3><table class="stack"><thead><tr><th>薬剤</th><th>1回量</th><th>1日量</th><th>日数</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
