@@ -318,11 +318,11 @@ const DEFAULTS=[
   memo:SRC+'幼・小児用（成人用量なし）。DS1.5%は1g中15mg（用時溶解、アスパルテーム含有）、シロップ0.3%は1mL中3mg。急性気管支炎・気管支喘息の去痰。'},
  {id:'s27',name:'レボセチリジン塩酸塩シロップ0.05%「ニプロ」',alias:'ザイザル',generic:'レボセチリジン塩酸塩',form:'水剤・シロップ',
   specs:[S_({label:'シロップ0.05%',mg:0.5,unit:'mL',yj:'4490028Q1079'})],
-  rules:[R_({label:'小児',ageFrom:0.5,ageTo:1,kind:'mg',min:1.25,max:1.25,times:1}),
-         R_({label:'小児',ageFrom:1,ageTo:7,kind:'mg',min:1.25,max:1.25,times:2,note:'朝食後及び就寝前'}),
-         R_({label:'小児',ageFrom:7,ageTo:15,kind:'mg',min:2.5,max:2.5,times:2,note:'朝食後及び就寝前'}),
+  rules:[R_({label:'小児',ageFrom:0.5,ageTo:1,kind:'mg',min:1.25,max:1.25,times:1,note:'2.5mL'}),
+         R_({label:'小児',ageFrom:1,ageTo:7,kind:'mg',min:1.25,max:1.25,times:2,note:'2.5mL。朝食後及び就寝前'}),
+         R_({label:'小児',ageFrom:7,ageTo:15,kind:'mg',min:2.5,max:2.5,times:2,note:'5mL。朝食後及び就寝前'}),
          R_({label:'成人',ageFrom:15,kind:'mg',min:5,max:5,times:1,maxDay:10,note:'就寝前。最高1日10mg（20mL）'})],
-  memo:SRC+'1mL中0.5mg。重度腎障害（CLcr10mL/min未満）は禁忌。腎機能に応じて用量調節。'},
+  memo:SRC+'1mL中0.5mg。6ヵ月未満は臨床試験なし。重度腎障害（CLcr10mL/min未満）は禁忌。成人の腎機能別：CLcr50〜79は2.5mg1日1回、30〜49は2.5mg2日に1回、10〜29は2.5mg週2回（3〜4日に1回）。腎障害のある小児は腎クリアランスと体重を考慮して個別に調整。高齢者は低用量から。'},
  {id:'s28',name:'リンデロンシロップ0.01%',generic:'ベタメタゾン',form:'水剤・シロップ',
   specs:[S_({label:'シロップ0.01%',mg:0.1,unit:'mL',yj:'2454004Q1078'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mg',basis:'day',min:0.15,max:4,note:'1日1〜4回に分割。年齢、症状により適宜増減'}),
@@ -349,7 +349,7 @@ const DEFAULTS=[
          R_({ind:'増量',label:'18歳以上',ageFrom:18,kind:'mg',basis:'day',min:80,max:80,times:1,note:'1日80mgまでの増量は1週間以上の間隔。1日1回又は2回'}),
          R_({ind:'維持',label:'18歳以上',ageFrom:18,kind:'mg',basis:'day',min:80,max:120,times:1,maxDay:120,note:'1日80〜120mgで維持。80mgからの増量は2週間以上の間隔。1日1回又は2回。最高120mg'})],
   memo:SRC+'1mL中アトモキセチン4mg。6歳未満の有効性・安全性は未確立。適応ボタンの「開始／増量／維持」で段階を切り替え。MAO阻害剤併用・重篤な心血管障害・褐色細胞腫・閉塞隅角緑内障は禁忌。'}
-].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:27,...d}));
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:28,...d}));
 const REMOVED=['s3','s12','s17','s18']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ // 統合して無くなったサンプル
 
 const $=s=>document.querySelector(s);
