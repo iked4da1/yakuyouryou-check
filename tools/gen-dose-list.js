@@ -1,0 +1,21 @@
+const fs=require('fs');const h=fs.readFileSync('index.html','utf8');
+const s=h.match(/<script>\n(\{[\s\S]*\})\n<\/script>/)[1];
+const a=s.indexOf('const S_='),b=s.indexOf('const REMOVED');
+const code=s.slice(a,b).replace(/^const DEFAULTS=/m,'DEFAULTS=');
+let DEFAULTS;eval(code.replace('const SRC','var SRC'));
+const r=v=>v==null?'':(+v).toLocaleString('ja-JP',{maximumFractionDigits:3});
+const age=v=>{const m=Math.round(v*12),y=Math.floor(m/12),mo=m%12;return y?`${y}歳${mo?mo+'ヶ月':''}`:`${mo}ヶ月`};
+const cond=R=>[(R.ageFrom!=null&&R.ageFrom>0?age(R.ageFrom)+'以上':'')+(R.ageTo!=null?age(R.ageTo)+'未満':''),(R.wFrom!=null?r(R.wFrom)+'kg以上':'')+(R.wTo!=null?r(R.wTo)+'kg未満':'')].filter(Boolean).join('・')||'全年齢';
+const amt=(d,R)=>{const rg=R.min===R.max?r(R.min):`${r(R.min)}〜${r(R.max)}`;const u=R.kind==='mgkg'?'mg/kg':R.kind==='mg'?'mg':(d.specs[0]?.unit||'');return `${R.basis==='day'?'1日':'1回'} ${rg}${u}`};
+let o=`# 薬用量チェック 登録内容一覧（照合用）\n\n自動生成：index.html の DEFAULTS から作成。年齢・体重は「以上〜未満」。\n\n`;
+DEFAULTS.forEach(d=>{if(!d.specs){const st=(d.strengths||[]).slice().sort((a,b)=>a-b);d.specs=st.map((mg,i)=>({label:'',mg,unit:d.unit||'g',yj:(d.yj||[])[i]||''}))}});
+DEFAULTS.slice().sort((x,y)=>x.name.localeCompare(y.name,'ja')).forEach(d=>{
+ o+=`## ${d.name}\n\n- 一般名：${d.generic||''}${d.alias?`（先発：${d.alias}）`:''}\n- 規格：${d.specs.map(p=>`${p.label||''} 1${p.unit}=${r(p.mg)}mg（YJ ${p.yj||'なし'}）${p.maxUse!=null?` 1回${r(p.maxUse)}mgまで`:''}`).join(' / ')}\n`;
+ if(d.adult)o+=`- 成人1日量（上限・換算用）：${r(d.adult)}mg\n`;
+ if(d.contraText)o+=`- 禁忌：${d.contraText}\n`;
+ o+=`\n| 適応 | 区分 | 条件 | 用量 | 回/日 | 上限 | 日数 | 使う規格 | 備考 |\n|---|---|---|---|---|---|---|---|---|\n`;
+ d.rules.forEach(R=>{const cap=[R.maxDose?`1回${r(R.maxDose)}mg`:'',R.maxDay?`1日${r(R.maxDay)}mg`:'',R.maxDayKg?`1日${r(R.maxDayKg)}mg/kg`:''].filter(Boolean).join('・');
+  o+=`| ${R.ind||''} | ${R.label||''}${R.fold?'（折りたたみ）':''} | ${cond(R)} | ${amt(d,R)} | ${R.times??'指定なし'} | ${cap} | ${R.days??''} | ${(R.only||[]).join('・')} | ${(R.note||'').replace(/\|/g,'/')} |\n`});
+ o+=`\nメモ：${(d.memo||'').replace(/\n/g,' ')}\n\n`;
+});
+fs.writeFileSync('dose-list.md',o);console.log(DEFAULTS.length,'drugs');
