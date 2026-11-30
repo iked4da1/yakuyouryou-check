@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="薬用量">
+<meta name="theme-color" content="#4fb3e8">
+<title>薬用量チェック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, calm, quick to read at the counter
+   IDEA: a dispensing check slip — patient strip on top, drug line, result stamped large
+   PICTURE: the live result card (big mg / g figures) is the picture
+   COLOUR and TYPE: white + sky-blue patient band, ink navy, orange only for warnings; Zen Kaku Gothic New + Noto Sans JP
+   LAYOUT: patient band → drug list | result (stack under 760px); master editor on second tab */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1724);--ink:light-dark(#10223a,#e6eef7);--sub:light-dark(#53647a,#9fb0c4);
+--band:light-dark(#4fb3e8,#16466a);--bandInk:light-dark(#08243d,#eaf5ff);
+--line:light-dark(#dbe3ec,#25374c);--card:light-dark(#f6f9fc,#132234);
+--warn:#ff7a1a;--warnBg:light-dark(#fff1e6,#3a2312);--ok:light-dark(#0b6e8f,#7fd0ef);--okBg:light-dark(#e6f4fb,#10314a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.top{background:var(--band);color:var(--bandInk)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:clamp(24px,3.4vw,34px)}
+.tabs{display:flex;gap:6px}
+.tabs button{background:transparent;color:var(--bandInk);border:2px solid currentColor;border-radius:999px;padding:8px 16px;min-height:44px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bandInk);color:var(--band)}
+.pt{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
+.pt label{display:flex;flex-direction:column;font-size:14px;font-weight:700}
+.pt .ageinfo{flex-basis:100%;padding:0;font-weight:700}
+.pt input{width:7em;font-size:22px;font-weight:700;padding:8px 10px;border-radius:10px;border:0;background:light-dark(#fff,#0d1724);color:var(--ink);min-height:48px}
+.pt .ageinfo{font-size:14px;padding-bottom:12px}
+input,select,textarea,button{font:inherit;font-size:16px}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:44px}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.list{max-height:45vh}}
+.list{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;margin-top:10px}
+.item{flex:none;display:block;width:100%;line-height:1.4;text-align:left;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
+.item[aria-current=true]{border-color:var(--band)}
+.chk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--band);color:#fff;font-size:13px;margin-right:6px;vertical-align:1px}
+.dcard{border-top:3px solid var(--band);padding-top:14px;margin-bottom:28px}
+.dhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{border:1.5px solid var(--band);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--band);color:#fff}
+.indtag{display:inline-block;background:var(--okBg);color:var(--ok);border-radius:6px;padding:0 6px;margin-right:6px;font-size:14px}
+.fold>summary{color:var(--sub)}
+.dhead .btn{flex:none;white-space:nowrap;padding:8px 12px}
+.res a{color:inherit}
+.item small{display:block;color:var(--sub);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--okBg);color:var(--ok);margin-left:6px;vertical-align:2px}
+.tag.w{background:var(--warnBg);color:var(--warn)}
+.res h2{font-size:clamp(22px,3vw,30px)}
+.meta{color:var(--sub);font-size:14px;margin:4px 0 16px}
+.sec{border-top:1px solid var(--line);padding:16px 0}
+.sec h3{font-size:17px;margin-bottom:10px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fig{background:var(--card);border-radius:12px;padding:14px 16px}
+.fig .k{font-size:13px;color:var(--sub);font-weight:700}
+.fig .v{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.1;white-space:nowrap}
+.fig .v small{font-size:16px;margin-left:4px}
+.fig .s{font-size:14px;color:var(--sub);white-space:nowrap}
+.alert{background:var(--warnBg);color:light-dark(#8a3a00,#ffc59a);border-left:4px solid var(--warn);padding:10px 12px;border-radius:6px;margin:8px 0;font-size:15px}
+.note{background:var(--okBg);padding:10px 12px;border-radius:6px;margin:8px 0;font-size:15px}
+.rx{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rx input{width:7em}
+.verdict{font-weight:700;font-size:18px;margin-top:10px}
+.verdict.ok{color:var(--ok)}.verdict.ng{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.v .s,td .s{white-space:normal;font-weight:400;font-family:"Noto Sans JP",sans-serif}
+td .s{font-size:13px;color:var(--sub)}
+tr.hit td{background:var(--okBg);font-weight:700}
+.empty{color:var(--sub);padding:40px 0;text-align:center}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.form label{display:flex;flex-direction:column;font-size:14px;font-weight:700;gap:4px}
+.form .wide{grid-column:1/-1}
+.fs{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+.fs legend{font-weight:700;padding:0 6px}
+.hint{font-size:13px;color:var(--sub);font-weight:400}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.rg input,.rg select{width:100%}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.br{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:6px;align-items:end;margin-bottom:8px}
+.br input,.br select{width:100%}
+@media(max-width:700px){.br{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.foot{font-size:13px;color:var(--sub);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
+textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
+[hidden]{display:none!important}
+
+/* コンパクトなヘッダー */
+.top{padding:10px max(3vw,12px) 12px}
+.top .head{margin-bottom:8px;gap:8px;flex-wrap:nowrap}
+.top h1{font-size:clamp(19px,2.6vw,26px);white-space:nowrap}
+.top h1 span{display:none}
+@media(min-width:600px){.top h1 span{display:inline}}
+.tabs{gap:4px;flex:none}
+.tabs button{min-height:36px;padding:4px 12px;font-size:14px;border-width:1.5px}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 8px;align-items:end;max-width:560px}
+.pt label{font-size:12px}
+.pt input{width:100%;font-size:20px;padding:6px 10px;min-height:44px}
+.pt #clr{min-height:44px;padding:6px 14px}
+.pt .ageinfo{grid-column:1/-1;font-size:13px;padding:0}
+.pt .ageinfo:empty{display:none}
+main.band{padding-top:14px}
+.list{gap:4px;margin-top:8px}
+.item{padding:7px 12px;font-size:15px}
+.item small{font-size:12px}
+.tag{font-size:11px;padding:0 6px}
+@media(max-width:600px){main.band{padding:12px 12px 24px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <h1>薬用量チェック<span style="font-size:.5em;font-weight:500;margin-left:.6em">小児・成人</span></h1>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-calc" aria-selected="true">計算</button>
+        <button role="tab" id="tab-master" aria-selected="false">薬剤マスタ</button>
+      </div>
+    </div>
+    <div class="pt">
+      <label><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">年齢<span id="ageLab">（歳.ヶ月）</span></span><input id="age" type="text" inputmode="decimal" autocomplete="off" placeholder="3.6 / 生年月日 8.9.12"></label>
+      <label>体重(kg)<input id="wt" type="text" inputmode="decimal" autocomplete="off" placeholder="例 14.2"></label>
+      <button type="button" id="clr" class="btn" style="background:var(--bandInk);color:var(--band)">クリア</button>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+<div class="wrap">
+  <section id="v-calc" class="grid">
+    <div>
+      <input id="q" type="search" placeholder="薬剤名・一般名で検索" style="width:100%">
+      <div class="list" id="list"></div>
+    </div>
+    <div class="res" id="res"></div>
+  </section>
+
+  <section id="v-master" hidden>
+    <div class="row" style="margin-top:0">
+      <button class="btn" id="newDrug">＋ 薬剤を追加</button>
+      <button class="btn ghost" id="expBtn">バックアップ(JSON)</button>
+      <button class="btn ghost" id="impBtn">読み込み</button>
+    </div>
+    <div id="io" class="fs" hidden>
+      <p class="hint" id="ioHint"></p>
+      <textarea id="ioText"></textarea>
+      <div class="row">
+        <button class="btn" id="ioCopy">コピー</button>
+        <button class="btn ghost" id="ioSave">ファイル保存</button>
+        <label class="btn ghost" style="display:inline-flex;align-items:center">ファイルを選ぶ<input type="file" id="ioFile" accept=".json,application/json" hidden></label>
+        <button class="btn" id="ioApply">この内容で置き換え</button>
+        <button class="btn ghost" id="ioClose">閉じる</button>
+      </div>
+    </div>
+    <div id="editor" hidden></div>
+    <div id="mlist" style="margin-top:16px"></div>
+  </section>
+
+  <p class="foot">計算結果は確認用の目安です。必ず最新の添付文書・処方医の指示と照合してください。データはこの端末のブラウザにのみ保存されます。別の端末へ移すときは「バックアップ」を使ってください。</p>
+</div>
+</main>
+
+<script>
+{
+const KEY='pedDose.drugs.v1', PKEY='pedDose.patient.v1', SEEN='pedDose.seenDefaults.v1';
+const FORMS=['散剤・DS','水剤・シロップ','錠剤','テープ','坐剤','その他'];
+const UNITS=['g','mL','錠','枚','個','包'];
+const COUNT=['錠','枚','個','包'];
+/* rule: {label,ageFrom,ageTo,wFrom,wTo,kind:'mgkg'|'mg'|'unit',basis:'dose'|'day',min,max,times,days,maxDose,maxDay,maxDayKg,note} */
+const S_=(o)=>({label:'',mg:null,unit:'g',split:'free',maxUse:null,yj:'',...o});
+const R_=(o)=>({label:'',ageFrom:null,ageTo:null,wFrom:null,wTo:null,kind:'mgkg',basis:'dose',min:null,max:null,times:null,days:null,maxDose:null,maxDay:null,maxDayKg:null,note:'',only:[],fold:false,ind:'',...o});
+const SRC='添付文書（2025〜2026年版）の用法・用量から登録。';
+const DEFAULTS=[
+ {id:'s1',name:'カロナール細粒（20%・50%）',generic:'アセトアミノフェン',form:'散剤・DS',specs:[S_({label:'細粒20%',mg:200,unit:'g',yj:'1141007C1075'}),S_({label:'細粒50%',mg:500,unit:'g',yj:'1141007C2020'})],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:15,maxDayKg:60,note:'投与間隔4〜6時間以上。成人の用量を超えない'}),
+         R_({ind:'鎮痛',label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:300,max:1000,maxDay:4000,note:'投与間隔4〜6時間以上。1日総量4000mgまで'}),
+         R_({ind:'急性上気道炎',label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:300,max:500,maxDay:1500,note:'頓用。原則1日2回まで、1日最大1500mg'})],adult:4000,
+  memo:SRC+'1日総量60mg/kgを限度。成人の用量を超えない。空腹時の投与は避けることが望ましい。'},
+ {id:'s2',name:'アンヒバ坐剤小児用',generic:'アセトアミノフェン',form:'坐剤',strengths:[50,100,200],unit:'個',split:'half',
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:15,maxDayKg:60,note:'投与間隔4〜6時間以上'})],adult:null,memo:'投与間隔4〜6時間以上。成人の用量を超えない。'},
+ {id:'s4',name:'ツロブテロールテープ「久光」',generic:'ツロブテロール',form:'テープ',strengths:[0.5,1,2],unit:'枚',split:'none',
+  rules:[R_({ageFrom:0.5,ageTo:3,kind:'mg',min:0.5,max:0.5,times:1}),R_({ageFrom:3,ageTo:9,kind:'mg',min:1,max:1,times:1}),R_({ageFrom:9,kind:'mg',min:2,max:2,times:1})],
+  memo:'1日1回 胸部・背部・上腕部のいずれかに貼付。'},
+ {id:'s5',name:'カルボシステインシロップ5%「タカタ」',alias:'ムコダイン',generic:'L-カルボシステイン',form:'水剤・シロップ',strengths:[50],unit:'mL',split:'free',yj:['2233002Q1108'],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:30,max:30,times:3})],memo:SRC+'幼・小児用（成人用量なし）。体重kgあたり1日30mg（1回0.2mL/kg）を分3。適宜増減。'},
+ {id:'s6',name:'アスベリン（散10%・DS2%・シロップ0.5%）',generic:'チペピジンヒベンズ酸塩',form:'散剤・DS',specs:[S_({label:'DS2%',mg:20,unit:'g',yj:'2249003R1043'}),S_({label:'散10%',mg:100,unit:'g',yj:'2249003B1037'}),S_({label:'シロップ0.5%',mg:5,unit:'mL',yj:'2249003Q1048'})],
+  rules:[R_({ageTo:1,kind:'mg',basis:'day',min:5,max:20,times:3}),R_({ageFrom:1,ageTo:3,kind:'mg',basis:'day',min:10,max:25,times:3}),R_({ageFrom:3,ageTo:6,kind:'mg',basis:'day',min:15,max:40,times:3}),R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:60,max:120,times:3})],
+  memo:SRC+'mgはチペピジンクエン酸塩として（散10%=100mg/g、DS2%=20mg/g、シロップ0.5%=5mg/mL）。6歳以上15歳未満の小児用量の記載なし。'},
+ {id:'s7',name:'オセルタミビルDS3%「トーワ」',generic:'オセルタミビルリン酸塩',form:'散剤・DS',strengths:[30],unit:'g',split:'free',yj:['6250021R1040'],
+  rules:[R_({label:'治療',ageTo:1,kind:'mgkg',basis:'dose',min:3,max:3,times:2,days:5,maxDose:75,note:'新生児・乳児'}),
+         R_({label:'治療',ageFrom:1,ageTo:15,kind:'mgkg',basis:'dose',min:2,max:2,times:2,days:5,maxDose:75,note:'幼小児'}),
+         R_({label:'治療 成人',ageFrom:15,kind:'mg',basis:'dose',min:75,max:75,times:2,days:5}),
+         R_({fold:true,label:'予防',ageFrom:1,ageTo:15,kind:'mgkg',basis:'dose',min:2,max:2,times:1,days:10,maxDose:75,note:'幼小児'}),
+         R_({fold:true,label:'予防 成人',ageFrom:15,kind:'mg',basis:'dose',min:75,max:75,times:1,days:10,note:'7〜10日間'})],
+  memo:SRC+'mgはオセルタミビルとして。1回最高用量75mg。用時懸濁。'},
+ {id:'s8',name:'オロパタジン塩酸塩顆粒0.5%「トーワ」',generic:'オロパタジン塩酸塩',form:'散剤・DS',strengths:[5],unit:'g',split:'free',yj:['4490025D1030'],
+  rules:[R_({ageFrom:2,ageTo:7,kind:'mg',min:2.5,max:2.5,times:2}),R_({label:'7歳以上・成人',ageFrom:7,kind:'mg',min:5,max:5,times:2})],memo:SRC+'朝及び就寝前の1日2回。'},
+ {id:'s9',name:'クラリスロマイシンDS10%小児用「サワイ」',generic:'クラリスロマイシン',form:'散剤・DS',strengths:[100],unit:'g',split:'free',yj:['6149003R1054'],
+  rules:[R_({ind:'一般感染症',label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:10,max:15,times:2,maxDay:400,note:'2〜3回に分割'}),
+         R_({ind:'レジオネラ肺炎',label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:15,max:15,times:2,maxDay:400,note:'2〜3回に分割'}),
+         R_({ind:'AIDSに伴う播種性MAC症',fold:true,label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:15,max:15,times:2,maxDay:400})],
+  memo:SRC+'mgは力価。小児の1日量は成人標準用量（1日400mg）を上限。'},
+ {id:'s10',name:'セチリジン塩酸塩DS1.25%「タカタ」',generic:'セチリジン塩酸塩',form:'散剤・DS',strengths:[12.5],unit:'g',split:'free',yj:['4490020R1035'],
+  rules:[R_({ageFrom:2,ageTo:7,kind:'mg',min:2.5,max:2.5,times:2,note:'朝食後・就寝前'}),R_({ageFrom:7,ageTo:15,kind:'mg',min:5,max:5,times:2,note:'朝食後・就寝前'}),
+         R_({label:'成人',ageFrom:15,kind:'mg',min:10,max:10,times:1,maxDay:20,note:'就寝前。最高1日20mg'})],memo:SRC+'腎機能障害時は用量調節あり。'},
+ {id:'s11',name:'ゾフルーザ（錠・顆粒）',generic:'バロキサビル マルボキシル',form:'錠剤',noAlt:true,
+  specs:[S_({label:'錠10mg',mg:10,unit:'錠',split:'none',maxUse:10,yj:'6250047F1022'}),S_({label:'錠20mg',mg:20,unit:'錠',split:'none',yj:'6250047F2029'}),S_({label:'顆粒2%分包',mg:10,unit:'包',split:'free',yj:'6250047D1021'})],
+  rules:[R_({label:'治療',ageTo:12,wTo:10,kind:'mgkg',min:1,max:1,times:1,days:1,note:'単回。顆粒50mg/kg（10kg未満は顆粒のみ）'}),
+         R_({label:'治療',ageTo:12,wFrom:10,wTo:20,kind:'mg',min:10,max:10,times:1,days:1,note:'単回'}),
+         R_({label:'治療',ageTo:12,wFrom:20,wTo:40,kind:'mg',min:20,max:20,times:1,days:1,note:'単回'}),
+         R_({label:'治療',ageTo:12,wFrom:40,kind:'mg',min:40,max:40,times:1,days:1,note:'単回'}),
+         R_({label:'治療',ageFrom:12,wTo:80,kind:'mg',min:40,max:40,times:1,days:1,note:'単回'}),
+         R_({label:'治療',ageFrom:12,wFrom:80,kind:'mg',min:80,max:80,times:1,days:1,note:'単回'}),
+         R_({fold:true,label:'予防',ageTo:12,wFrom:20,wTo:40,kind:'mg',min:20,max:20,times:1,days:1,note:'単回'}),
+         R_({fold:true,label:'予防',ageTo:12,wFrom:40,kind:'mg',min:40,max:40,times:1,days:1,note:'単回'}),
+         R_({fold:true,label:'予防',ageFrom:12,wTo:80,kind:'mg',min:40,max:40,times:1,days:1,note:'単回'}),
+         R_({fold:true,label:'予防',ageFrom:12,wFrom:80,kind:'mg',min:80,max:80,times:1,days:1,note:'単回'})],
+  memo:SRC+'顆粒1包0.5g＝10mg。20mg以上を投与する際は10mg錠を使用しない（10mg錠と20mg錠・顆粒は生物学的同等性が示されていない）。予防は20kg未満の小児の用量記載なし。'},
+ {id:'s13',name:'フェキソフェナジン塩酸塩DS5%「トーワ」',generic:'フェキソフェナジン塩酸塩',form:'散剤・DS',strengths:[50],unit:'g',split:'free',yj:['4490023R2035'],
+  rules:[R_({ageFrom:0.5,ageTo:2,kind:'mg',min:15,max:15,times:2}),R_({ageFrom:2,ageTo:12,kind:'mg',min:30,max:30,times:2}),R_({label:'12歳以上・成人',ageFrom:12,kind:'mg',min:60,max:60,times:2})],
+  memo:SRC+'用時懸濁。症状により適宜増減。'},
+ {id:'s14',name:'プランルカストDS10%「日医工」',generic:'プランルカスト水和物',form:'散剤・DS',strengths:[100],unit:'g',split:'free',yj:['4490017R1173'],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:7,max:10,times:2,maxDayKg:10,maxDay:450,note:'通常1日7mg/kg（朝食後・夕食後）、1日最高10mg/kg'})],
+  memo:SRC+'成人の通常量450mg/日（DS 4.5g/日）を超えない。用時懸濁。'},
+ {id:'s15',name:'メラトベル顆粒小児用0.2%',generic:'メラトニン',form:'散剤・DS',strengths:[2],unit:'g',split:'free',yj:['1190028D1026'],
+  rules:[R_({label:'小児',ageTo:16,kind:'mg',min:1,max:4,times:1,maxDay:4,note:'通常1日1回1mg 就寝直前。1日1回4mgを超えない'})],
+  memo:SRC+'増量は1週間以上あけて。食事と同時・食直後は避ける。6歳未満の臨床試験なし（国内試験は6〜15歳）。'},
+ {id:'s16',name:'モンテルカスト（細粒・チュアブル・錠）',generic:'モンテルカストナトリウム',form:'錠剤',
+  specs:[S_({label:'細粒4mg',mg:4,unit:'包',split:'none',yj:'4490026C1129'}),S_({label:'チュアブル錠5mg',mg:5,unit:'錠',split:'none',yj:'4490026F1095'}),S_({label:'錠10mg',mg:10,unit:'錠',split:'none',yj:'4490026F2334'})],
+  rules:[R_({label:'小児',ageFrom:1,ageTo:6,kind:'mg',min:4,max:4,times:1,only:['細粒4mg'],note:'就寝前。用量調節せず全量を服用'}),
+         R_({label:'小児',ageFrom:6,ageTo:15,kind:'mg',min:5,max:5,times:1,only:['チュアブル錠5mg'],note:'就寝前'}),
+         R_({label:'成人 気管支喘息',ageFrom:15,kind:'mg',min:10,max:10,times:1,only:['錠10mg'],note:'就寝前'}),
+         R_({label:'成人 アレルギー性鼻炎',ageFrom:15,kind:'mg',min:5,max:10,times:1,only:['錠10mg'],note:'就寝前'})],
+  memo:SRC+'細粒4mg「タカタ」・チュアブル錠5mg「JG」・錠10mg「JG」。細粒・チュアブルは気管支喘息のみ。チュアブル錠はフィルムコーティング錠・OD錠と生物学的に同等でなく相互に代用しない。'},
+ {id:'s19',name:'トランサミン散50%',generic:'トラネキサム酸',form:'散剤・DS',
+  specs:[S_({label:'散50%',mg:500,unit:'g',yj:'3327002B1027'})],
+  rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:750,max:2000,times:3,note:'1日3〜4回に分割'})],adult:2000,
+  memo:SRC+'小児用量の記載なし（年齢、症状により適宜増減）。小児では下の「成人量からの換算」を参考に。成人1日量は上限の2000mgで登録。トロンビン投与中は禁忌。'},
+ {id:'s20',name:'カルボシステインDS50%「タカタ」',alias:'ムコダイン',generic:'L-カルボシステイン',form:'散剤・DS',
+  specs:[S_({label:'DS50%',mg:500,unit:'g',yj:'2233002R2037'})],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:10,times:3,note:'体重kgあたり1回10mg（本剤0.02g）'}),R_({label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:500,max:500,times:3,note:'1回500mg（本剤1.0g）'})],
+  memo:SRC+'用時懸濁。年齢、体重、症状により適宜増減。'},
+ {id:'s21',name:'アシクロビルDS80%「サワイ」',generic:'アシクロビル',form:'散剤・DS',
+  specs:[S_({label:'DS80%',mg:800,unit:'g',yj:'6250002R1048'})],
+  rules:[R_({ind:'単純疱疹',label:'小児',ageTo:15,kind:'mgkg',min:20,max:20,times:4,maxDose:200,days:5,note:'1回最高200mg。5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
+         R_({ind:'帯状疱疹',label:'小児',ageTo:15,kind:'mgkg',min:20,max:20,times:4,maxDose:800,days:7,note:'1回最高800mg。皮疹出現後5日以内に開始。7日間で改善なければ他剤へ'}),
+         R_({ind:'水痘',label:'小児',ageTo:15,kind:'mgkg',min:20,max:20,times:4,maxDose:800,days:5,note:'1回最高800mg。皮疹出現後3日以内に開始。5日間で改善なければ他剤へ'}),
+         R_({ind:'性器ヘルペス再発抑制',fold:true,label:'小児',ageTo:15,wFrom:40,kind:'mgkg',min:20,max:20,times:4,maxDose:200,note:'体重40kg以上に限る。1年投与後に継続を検討'}),
+         R_({ind:'造血幹細胞移植時の発症抑制',fold:true,label:'小児',ageTo:15,kind:'mgkg',min:20,max:20,times:4,maxDose:200,note:'移植7日前から移植後35日まで'}),
+         R_({ind:'単純疱疹',label:'成人',ageFrom:15,kind:'mg',min:200,max:200,times:5,days:5,note:'5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
+         R_({ind:'帯状疱疹',label:'成人',ageFrom:15,kind:'mg',min:800,max:800,times:5,days:7,note:'皮疹出現後5日以内に開始。腎機能に応じて投与間隔を調節'}),
+         R_({ind:'造血幹細胞移植時の発症抑制',fold:true,label:'成人',ageFrom:15,kind:'mg',min:200,max:200,times:5,note:'移植7日前から移植後35日まで'})],
+  memo:SRC+'1g＝800mg（0.25g分包＝200mg、1g分包＝800mg）。用時懸濁。日数は「改善なければ切替」の目安日数で登録。腎機能障害時は投与間隔を調節（小児の目安は未確立）。'},
+ {id:'s22',name:'バラシクロビル顆粒50%「トーワ」',generic:'バラシクロビル塩酸塩',form:'散剤・DS',
+  specs:[S_({label:'顆粒50%',mg:500,unit:'g',yj:'6250019D1046'})],
+  rules:[R_({ind:'単純疱疹',label:'小児',ageTo:15,wTo:10,kind:'mgkg',min:25,max:25,times:3,maxDose:500,days:5,note:'1回最高500mg。5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
+         R_({ind:'単純疱疹',label:'小児',ageTo:15,wFrom:10,kind:'mgkg',min:25,max:25,times:2,maxDose:500,days:5,note:'1回最高500mg。5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
+         R_({ind:'帯状疱疹',label:'小児',ageTo:15,kind:'mgkg',min:25,max:25,times:3,maxDose:1000,days:7,note:'1回最高1000mg。皮疹出現後5日以内の開始が望ましい。7日間で改善なければ他剤へ'}),
+         R_({ind:'水痘',label:'小児',ageTo:15,kind:'mgkg',min:25,max:25,times:3,maxDose:1000,days:5,note:'1回最高1000mg。皮疹出現後2日以内の開始が望ましい。5日間で改善なければ他剤へ'}),
+         R_({ind:'性器ヘルペス再発抑制',fold:true,label:'小児',ageTo:15,wFrom:40,kind:'mg',min:500,max:500,times:1,note:'体重40kg以上。HIV感染症（CD4≧100/mm³）は1回500mg 1日2回。1年投与後に継続を検討'}),
+         R_({ind:'造血幹細胞移植時の発症抑制',fold:true,label:'小児',ageTo:15,wTo:10,kind:'mgkg',min:25,max:25,times:3,maxDose:500,note:'移植7日前から移植後35日まで'}),
+         R_({ind:'造血幹細胞移植時の発症抑制',fold:true,label:'小児',ageTo:15,wFrom:10,kind:'mgkg',min:25,max:25,times:2,maxDose:500,note:'移植7日前から移植後35日まで'}),
+         R_({ind:'単純疱疹',label:'成人',ageFrom:15,kind:'mg',min:500,max:500,times:2,days:5,note:'5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
+         R_({ind:'帯状疱疹',label:'成人',ageFrom:15,kind:'mg',min:1000,max:1000,times:3,days:7,note:'皮疹出現後5日以内の開始が望ましい'}),
+         R_({ind:'水痘',label:'成人',ageFrom:15,kind:'mg',min:1000,max:1000,times:3,days:5,note:'皮疹出現後2日以内の開始が望ましい。成人は5〜7日間'}),
+         R_({ind:'性器ヘルペス再発抑制',fold:true,label:'成人',ageFrom:15,kind:'mg',min:500,max:500,times:1,note:'HIV感染症（CD4≧100/mm³）は1回500mg 1日2回。1年投与後に継続を検討'}),
+         R_({ind:'造血幹細胞移植時の発症抑制',fold:true,label:'成人',ageFrom:15,kind:'mg',min:500,max:500,times:2,note:'移植7日前から移植後35日まで'})],
+  memo:SRC+'1g中バラシクロビルとして500mg。日数は「改善なければ切替」の目安日数で登録。腎機能障害時は用量・間隔を調節。'},
+ {id:'s23',name:'ペリアクチン（散1%・シロップ0.04%）',generic:'シプロヘプタジン塩酸塩水和物',form:'散剤・DS',contraAge:1/12,contraText:'新生児・低出生体重児は禁忌',
+  specs:[S_({label:'散1%',mg:10,unit:'g',yj:'4419005B1045'}),S_({label:'シロップ0.04%',mg:0.4,unit:'mL',yj:'4419005Q1072'})],
+  rules:[R_({label:'小児',ageFrom:2,ageTo:4,kind:'mg',min:1.2,max:1.2,times:3,note:'シロップ3mL。1日1〜3回（シロップ添付文書の目安・Augsberger式）'}),
+         R_({label:'小児',ageFrom:4,ageTo:7,kind:'mg',min:1.6,max:1.6,times:3,note:'シロップ4mL。1日1〜3回（シロップ添付文書の目安・Augsberger式）'}),
+         R_({label:'小児',ageFrom:7,ageTo:10,kind:'mg',min:2,max:2,times:3,note:'シロップ5mL。1日1〜3回（シロップ添付文書の目安・Augsberger式）'}),
+         R_({label:'小児',ageFrom:10,ageTo:13,kind:'mg',min:2.6,max:2.6,times:3,note:'シロップ6.5mL。1日1〜3回（シロップ添付文書の目安・Augsberger式）'}),
+         R_({label:'成人',ageFrom:15,kind:'mg',min:4,max:4,times:3,note:'1回4mg（シロップ10mL）を1日1〜3回。年齢・症状により適宜増減'})],adult:12,
+  memo:SRC+'小児の年齢別1回量はシロップの添付文書「用法及び用量に関連する注意」の例（2〜12歳）。散の添付文書には小児量の記載なし。2歳未満・13〜14歳は「成人量からの換算」を参考に（成人1日量は4mg×3回＝12mgで登録）。乳幼児は年齢・体重を十分考慮して用量調節。抗ヒスタミン剤の過量投与で乳幼児は幻覚・痙攣・呼吸停止等のおそれ。'},
+ {id:'s24',name:'セフゾン細粒小児用10%',generic:'セフジニル',form:'散剤・DS',
+  specs:[S_({label:'細粒10%',mg:100,unit:'g',yj:'6132013C1031'})],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:9,max:18,times:3,note:'mgは力価。年齢及び症状に応じて適宜増減'})],
+  memo:SRC+'小児用製剤（成人用量なし）。1g中100mg（力価）。鉄剤との併用で吸収低下（3時間以上あける）。便・尿が赤色調になることがある。'},
+ {id:'s25',name:'アセトアミノフェンDS40%「三和」',generic:'アセトアミノフェン',form:'散剤・DS',
+  specs:[S_({label:'DS40%',mg:400,unit:'g',yj:'1141007R2031'})],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:15,maxDose:500,maxDay:1500,maxDayKg:60,note:'投与間隔4〜6時間以上。1回最大500mg・1日最大1500mg'}),
+         R_({ind:'鎮痛',label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:300,max:1000,maxDay:4000,note:'投与間隔4〜6時間以上。1日総量4000mgまで'}),
+         R_({ind:'急性上気道炎',label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:300,max:500,maxDay:1500,note:'頓用。原則1日2回まで、1日最大1500mg'})],adult:4000,
+  memo:SRC+'1g中400mg。用時懸濁。空腹時の投与は避けることが望ましい。他のアセトアミノフェン含有製剤（市販薬を含む）との併用を避ける。'},
+ {id:'s26',name:'アンブロキソール塩酸塩 小児用「タカタ」（DS1.5%・シロップ0.3%）',generic:'アンブロキソール塩酸塩',form:'散剤・DS',
+  specs:[S_({label:'DS1.5%',mg:15,unit:'g',yj:'2239001R1129'}),S_({label:'シロップ0.3%',mg:3,unit:'mL',yj:'2239001Q1204'})],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:0.9,max:0.9,times:3,note:'1日0.9mg/kg（DS 0.06g/kg・シロップ 0.3mL/kg）を分3。年齢・症状により適宜増減'})],
+  memo:SRC+'幼・小児用（成人用量なし）。DS1.5%は1g中15mg（用時溶解）、シロップ0.3%は1mL中3mg。急性気管支炎・気管支喘息の去痰。'}
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:9,...d}));
+const REMOVED=['s3','s12','s17','s18']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ // 統合して無くなったサンプル
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).normalize('NFKC'));return isFinite(n)?n:null};
+const load=(k,d)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const r=(n,d=2)=>{if(n==null||!isFinite(n))return '–';const f=Math.pow(10,d);return (Math.round(n*f)/f).toLocaleString('ja-JP',{maximumFractionDigits:d})};
+const ud=u=>u==='mL'?1:2;
+
+/* ---------- データ整形・旧形式からの移行 ---------- */
+function norm(d){
+  const x={w:null,brackets:null,rules:null,piUrl:'',memo:'',generic:'',verified:false,...d};
+  if(!Array.isArray(x.specs)){ // 旧形式（strengths/unit/split/yj）から規格リストへ
+    const st=(Array.isArray(x.strengths)?x.strengths:x.strength?[x.strength]:[]).map(Number).filter(n=>n>0).sort((a,b)=>a-b);
+    const unit=x.unit||'g',split=x.split||(x.form==='テープ'?'none':COUNT.includes(unit)?'half':'free');
+    x.specs=st.map((mg,i)=>S_({mg,unit,split,yj:(x.yj||[])[i]||''}));
+  }
+  x.specs=x.specs.map(S_).filter(p=>p.mg>0);
+  ['strength','strengths','unit','split','yj'].forEach(k=>delete x[k]);
+  if(!Array.isArray(x.rules)){
+    x.rules=[];const W=x.w||{};
+    if(W.min!=null&&W.max!=null)x.rules.push(R_({kind:'mgkg',basis:W.basis||'dose',min:W.min,max:W.max,times:W.times||null,maxDose:W.maxDose??null,maxDay:W.maxDay??null,maxDayKg:W.maxDayKg??null}));
+    (x.brackets||[]).forEach(b=>x.rules.push(R_({ageFrom:b.from??null,ageTo:b.to??null,kind:b.u==='mg'?'mg':'unit',min:b.amt,max:b.amt,times:b.times||1,note:b.note||''})));
+  }
+  delete x.w;delete x.brackets;
+  x.rules=x.rules.map(R_);
+  if(x.id==='s4'&&x.name==='ツロブテロールテープ')x.name='ツロブテロールテープ「久光」';
+  return x;
+}
+// 未編集・未確認のサンプルは最新版に更新（編集したものは rev:99 になり対象外）
+const refresh=x=>{const n=DEFAULTS.find(z=>z.id===x.id);return n&&!x.verified&&(x.rev||0)<n.rev?structuredClone(n):x};
+let drugs=(load(KEY,null)||[]).filter(x=>!(REMOVED.includes(x.id)&&!x.verified&&(x.rev||0)<99)).map(refresh).map(norm);
+{ // 新しく追加されたサンプル薬剤を一度だけ補充（削除したものは戻さない）
+  const seen=new Set(load(SEEN,drugs.length?['s1','s2','s3','s4']:[]));
+  DEFAULTS.forEach(d=>{if(!seen.has(d.id)){if(!drugs.some(x=>x.id===d.id))drugs.push(norm(structuredClone(d)));seen.add(d.id)}});
+  save(SEEN,[...seen]);save(KEY,drugs);
+}
+let editing=null;
+let picks=load('pedDose.picks.v1',[]).filter(id=>drugs.some(x=>x.id===id));
+const pt=load(PKEY,{});
+$('#age').value=pt.a??(pt.y!=null&&pt.y!==''?pt.y+(pt.m?'.'+pt.m:''):'');$('#wt').value=pt.w??'';
+
+// 年齢は「歳.ヶ月」表記（3.6＝3歳6ヶ月、1.11＝1歳11ヶ月、0.8＝8ヶ月）
+function parseAge(){const t=$('#age').value.normalize('NFKC').trim().replace(/[歳才]/g,'.').replace(/[ヶか箇ケ]?月/g,'').replace(/\.$/,'');
+  if(!t)return null;
+  // 令和の生年月日（8.9.12＝令和8年9月12日生まれ）から満年齢を計算
+  const b=t.replace(/^(r|令和)/i,'').match(/^(\d{1,2})[.\/年](\d{1,2})[.\/日]?(\d{1,2})日?$/);
+  if(b)return fromBirth(2018+ +b[1],+b[2],+b[3],`R${+b[1]}.${+b[2]}.${+b[3]}生`);
+  const m=t.match(/^(\d{1,3})(?:\.(\d{1,2}))?$/);if(!m)return {err:'歳.ヶ月で入力'};
+  const y=+m[1],mo=m[2]!=null?+m[2]:0;if(mo>11)return {err:'ヶ月は0〜11'};return {y,mo,v:y+mo/12}}
+function fromBirth(Y,M,D,lab){
+  const bd=new Date(Y,M-1,D);if(bd.getFullYear()!==Y||bd.getMonth()!==M-1||bd.getDate()!==D)return {err:'日付が正しくありません'};
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(bd>t0)return {err:'未来の日付です'};
+  let months=(t0.getFullYear()-Y)*12+(t0.getMonth()-(M-1));if(t0.getDate()<D)months--;
+  // 月数を足した日（月末は丸める）からの残り日数
+  const add=(n)=>{const d=new Date(Y,M-1+n,1);d.setDate(Math.min(D,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d};
+  if(add(months)>t0)months--;
+  const days=Math.round((t0-add(months))/864e5);
+  return {y:Math.floor(months/12),mo:months%12,days,v:months/12,birth:lab}}
+const age=()=>{const p=parseAge();return p&&!p.err?p.v:null};
+const wt=()=>{const w=num($('#wt').value);return w&&w>0?w:null};
+const rng=(a,b,d,u)=>a==null?'–':(Math.abs(a-b)<1e-9?r(a,d):r(a,d)+'〜'+r(b,d))+(u?`<small>${esc(u)}</small>`:'');
+const sn=p=>p.label||`${r(p.mg,3)}mg/${p.unit}`;
+const SU=d=>d.specs.map(p=>esc(p.label?`${p.label}（${r(p.mg,3)}mg/${p.unit}）`:sn(p))).join(' / ');
+// ひらがな→カタカナにそろえて比較（「かろ」で「カロナール」がヒット）
+const kata=t=>t.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+const key=t=>kata(String(t||'').normalize('NFKC').toLowerCase()).replace(/[\d.]+\s*(mg|μg|ug|g|ml|%)?/g,'').replace(/[\s「」()（）・,、]/g,'');
+const YJ=v=>String(v||'').normalize('NFKC').toUpperCase().split(/[,、\s]+/).filter(x=>/^[0-9A-Z]{12}$/.test(x));
+
+/* ---------- 量の表示 ---------- */
+const stp=p=>p.split==='none'?1:p.split==='half'?2:0;
+const usable=(d,hi,R)=>d.specs.filter(p=>(p.maxUse==null||hi<=p.maxUse+1e-9)&&(!R||!(R.only||[]).length||R.only.includes(sn(p))));
+const divisible=(p,c)=>{const m=stp(p);return c>0&&(!m||Math.abs(c*m-Math.round(c*m))<1e-6)};
+// 割り切れる量の候補
+function nice(p,a,b){const m=stp(p);if(!m||!COUNT.includes(p.unit))return '';const o=[];for(let k=Math.ceil(a*m-1e-9);k<=Math.floor(b*m+1e-9)&&o.length<4;k++)if(k>0)o.push(r(k/m,1)+p.unit);return o.length?'◎ '+o.join('・'):''}
+const cf=(p,c)=>p.label?`${esc(p.label)} ${r(c,2)}${esc(p.unit)}`:`${r(p.mg,3)}mg×${r(c,2)}${esc(p.unit)}`;
+const warn=t=>`<span style="color:var(--warn)">${t}</span>`;
+// mg範囲を製剤量で表示（大きい数字＋補足）
+function amt(d,lo,hi,title,R){
+  const fig=(v,sub)=>`<div class="fig"><div class="k">${title}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  if(!d.specs.length)return fig(rng(lo,hi,2,'mg'),'');
+  const ss=usable(d,hi,R),ex=Math.abs(lo-hi)<1e-9;
+  if(!ss.length)return fig(rng(lo,hi,2,'mg'),warn('この量で使える規格がありません'));
+  if(ss.length===1){const p=ss[0];
+    let sub=`${rng(lo,hi,2)} mg ${nice(p,lo/p.mg,hi/p.mg)}`;
+    if(ex&&!divisible(p,lo/p.mg))sub+=' '+warn(p.split==='none'?'分割なしでは割り切れません':'1/2単位で割り切れません');
+    return fig(rng(lo/p.mg,hi/p.mg,ud(p.unit),p.unit),sub)}
+  let lines=[];
+  if(ex){
+    const ok=ss.map(p=>({p,c:lo/p.mg})).filter(o=>divisible(o.p,o.c));
+    if(!ok.length)lines.push(warn('割り切れる規格がありません'));
+    [...new Set(ok.map(o=>o.p.unit))].forEach(u=>{
+      const g=ok.filter(o=>o.p.unit===u).sort((a,b)=>a.c-b.c),alt=d.noAlt?[]:g.slice(1).filter(o=>o.c<=2);
+      lines.push(`<b>${cf(g[0].p,g[0].c)}</b>${alt.length?'（または '+alt.map(o=>cf(o.p,o.c)).join('・')+'）':''}`)});
+  }else lines=ss.map(p=>`${esc(sn(p))}: ${rng(lo/p.mg,hi/p.mg,ud(p.unit))}${esc(p.unit)} ${nice(p,lo/p.mg,hi/p.mg)}`);
+  return fig(rng(lo,hi,2,'mg'),lines.join('<br>'));
+}
+
+/* ---------- ルールの判定と計算 ---------- */
+const rangeTxt=(f,t,u)=>f==null&&t==null?'':`${f!=null?r(f,2)+u+'以上':''}${t!=null?r(t,2)+u+'未満':''}`;
+const ageTxt=v=>{const m=Math.round(v*12),y=Math.floor(m/12),mo=m%12;return y?`${y}歳${mo?mo+'ヶ月':''}`:`${mo}ヶ月`};
+const ageRange=(f,t)=>f==null&&t==null?'':`${f!=null&&f>0?ageTxt(f)+'以上':''}${t!=null?ageTxt(t)+'未満':''}`;
+const condTxt=R=>[ageRange(R.ageFrom,R.ageTo),rangeTxt(R.wFrom,R.wTo,'kg')].filter(Boolean).join('・')||'全年齢';
+const kindTxt=(d,R)=>{const b=R.basis==='day'?'1日':'1回';
+  if(R.kind==='mgkg')return `${b} ${rng(R.min,R.max,3)}mg/kg`;
+  if(R.kind==='mg')return `${b} ${rng(R.min,R.max,3)}mg`;
+  return `${b} ${rng(R.min,R.max,3)}${esc(d.specs[0]?.unit||'')}`};
+function match(R,a,w){const need=[];let ok=true;
+  if(R.ageFrom!=null||R.ageTo!=null){if(a==null)need.push('年齢');else if((R.ageFrom!=null&&a<R.ageFrom-1e-9)||(R.ageTo!=null&&a>=R.ageTo-1e-9))ok=false}
+  if(R.wFrom!=null||R.wTo!=null||R.kind==='mgkg'){if(w==null)need.push('体重');else if((R.wFrom!=null&&w<R.wFrom-1e-9)||(R.wTo!=null&&w>=R.wTo-1e-9))ok=false}
+  return {ok:ok&&!need.length,out:!ok,need}}
+function calc(d,R,w){
+  const n=R.times||null,alerts=[];
+  const s1=d.specs.length===1?d.specs[0].mg:null;
+  const toMg=x=>R.kind==='mgkg'?x*w:R.kind==='mg'?x:(s1?x*s1:null);
+  let lo=toMg(R.min),hi=toMg(R.max);if(lo==null)return {err:'製剤単位の用量は規格が1つの時だけmgに換算できます'};
+  let dose,day;
+  if(R.basis==='day'){day=[lo,hi];dose=n?[lo/n,hi/n]:null}else{dose=[lo,hi];day=n?[lo*n,hi*n]:null}
+  const caps=[];
+  if(R.maxDay)caps.push({mg:R.maxDay,lab:`1日上限 ${r(R.maxDay)}mg`});
+  if(R.maxDayKg&&w)caps.push({mg:R.maxDayKg*w,lab:`1日上限 ${r(R.maxDayKg)}mg/kg（${r(R.maxDayKg*w,1)}mg）`});
+  if(d.adult)caps.push({mg:d.adult,lab:`成人1日量 ${r(d.adult)}mg`});
+  const cap=caps.length?caps.reduce((a,b)=>b.mg<a.mg?b:a):null;
+  if(R.maxDose&&dose&&dose[1]>R.maxDose+1e-9){alerts.push(`1回上限 ${r(R.maxDose)}mg で頭打ち`);dose=[Math.min(dose[0],R.maxDose),R.maxDose];if(R.basis==='dose'&&n)day=[dose[0]*n,dose[1]*n]}
+  if(cap&&day&&day[1]>cap.mg+1e-9){alerts.push(`${cap.lab} で頭打ち`);day=[Math.min(day[0],cap.mg),cap.mg];if(n)dose=[day[0]/n,day[1]/n]}
+  return {dose,day,cap,alerts};
+}
+function ruleCard(d,R,w){
+  const c=calc(d,R,w);
+  let h=`<div class="sec"><h3>${R.ind?`<span class="indtag">${esc(R.ind)}</span>`:''}${R.label?esc(R.label)+'：':''}${esc(condTxt(R))}　<span class="hint">${kindTxt(d,R)}${R.times?` × ${R.times}回/日`:''}${R.days?` × ${R.days}日`:''}${(R.only||[]).length?` ・ ${esc(R.only.join('/'))}`:''}</span></h3>`;
+  if(c.err)return h+`<div class="alert">${esc(c.err)}</div></div>`;
+  h+='<div class="big">';
+  if(c.dose)h+=amt(d,c.dose[0],c.dose[1],'1回量',R);
+  if(c.day&&R.times!==1)h+=amt(d,c.day[0],c.day[1],`1日量（${R.times}回）`,R);
+  if(c.day&&R.days&&R.days>1)h+=amt(d,c.day[0]*R.days,c.day[1]*R.days,`${R.days}日分の総量`,R);
+  h+='</div>';
+  if(!R.times&&c.cap)h+=`<div class="note">${esc(c.cap.lab)}${d.specs.length===1?` ＝ ${r(c.cap.mg/d.specs[0].mg,ud(d.specs[0].unit))}${esc(d.specs[0].unit)}/日`:''}</div>`;
+  if(R.note)h+=`<div class="note">${esc(R.note)}</div>`;
+  c.alerts.forEach(a=>h+=`<div class="alert">${esc(a)}</div>`);
+  return h+'</div>';
+}
+
+/* ---------- 画面: 計算 ---------- */
+function savePt(){save(PKEY,{a:$('#age').value,w:$('#wt').value})}
+function ageInfo(){const p=parseAge(),el=$('#ageLab');
+  el.style.color=p&&p.err?'#8a1c00':'';
+  el.textContent=!p?'（歳.ヶ月）':p.err?'（'+p.err+'）':` ＝ ${p.y?p.y+'歳':''}${p.mo||!p.y?p.mo+'ヶ月':''}${p.birth&&!p.y?p.days+'日':''}`}
+// あいうえお順（ひらがな・カタカナを同一視）
+const coll=new Intl.Collator('ja');
+const aiu=(a,b)=>coll.compare(kata(String(a.name).normalize('NFKC')),kata(String(b.name).normalize('NFKC')));
+function renderList(){
+  const q=key($('#q').value);
+  const sc=d=>{const n=key(d.name),g=key(d.generic),al=key(d.alias);
+    if(!q)return 1;if(n.startsWith(q))return 4;if(g.startsWith(q)||al.startsWith(q))return 3;if(n.includes(q)||g.includes(q)||al.includes(q))return 2;if(n&&q.includes(n))return 1;return 0};
+  const ds=drugs.map(d=>({d,v:sc(d)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||aiu(a.d,b.d)).map(x=>x.d); // 前方一致を上に、同順位はあいうえお順
+  $('#list').innerHTML=ds.length?ds.map(d=>`<button class="item" data-id="${esc(d.id)}" aria-current="${picks.includes(d.id)}">${picks.includes(d.id)?'<span class="chk">✓</span>':''}${esc(d.name)}${d.verified?'':'<span class="tag w">要確認</span>'}<small>${esc(d.generic||'')}${d.alias?'（'+esc(d.alias)+'）':''} ・ ${esc(d.form)}</small></button>`).join(''):'<p class="empty">該当なし</p>';
+}
+function pi(d){const L=[];
+  if(/^https?:\/\//.test(d.piUrl||''))L.push([d.piUrl,'添付文書']);
+  const ys=d.specs.filter(p=>/^[0-9A-Z]{12}$/.test(p.yj||''));
+  ys.forEach(p=>L.push(['https://www.pmda.go.jp/PmdaSearch/rdSearch/02/'+p.yj+'?user=1','添付文書'+(ys.length>1?' '+sn(p):'')]));
+  if(!L.length)L.push(['https://www.google.com/search?q='+encodeURIComponent('site:pmda.go.jp '+d.name+' 添付文書'),'PMDAで添付文書を検索']);
+  return '<div class="row" style="margin:0 0 14px">'+L.map(([u,t])=>`<a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')+'</div>'}
+function formula(d,a,open){
+  if(!d.adult||a==null)return '';
+  const H=[[0.25,1/6,'1/6'],[0.5,1/5,'1/5'],[1,1/4,'1/4'],[3,1/3,'1/3'],[7.5,1/2,'1/2'],[12,2/3,'2/3']];
+  let hv=null;for(const x of H)if(a>=x[0])hv=x;const aug=a>=1?(a*4+20)/100*d.adult:null;
+  return `<details class="sec"${open?' open':''}><summary><b>成人量からの換算（参考）</b></summary><table><tbody>
+   <tr><td>成人1日量</td><td class="n">${r(d.adult)}mg</td></tr>
+   <tr><td>Augsberger-II式（1歳以上）</td><td class="n">${aug==null?'対象外':r(Math.min(aug,d.adult),1)+'mg/日'}</td></tr>
+   <tr><td>von Harnack表</td><td class="n">${hv?`${hv[2]} ＝ ${r(d.adult*hv[1],1)}mg/日`:'3ヶ月未満は対象外'}</td></tr></tbody></table></details>`;
+}
+const PICK='pedDose.picks.v1';
+const savePicks=()=>save(PICK,picks);
+// 表用の短い製剤量テキスト
+const rt=(a,b,d)=>Math.abs(a-b)<1e-9?r(a,d):r(a,d)+'〜'+r(b,d);
+function qtxt(d,lo,hi,R){
+  const ss=usable(d,hi,R);if(!ss.length)return `${rt(lo,hi,1)}mg`;
+  if(ss.length===1){const p=ss[0];return `${rt(lo/p.mg,hi/p.mg,ud(p.unit))}${p.unit}`}
+  return ss.map(p=>`${sn(p)} ${rt(lo/p.mg,hi/p.mg,ud(p.unit))}${p.unit}`).join(' / ')}
+let ind=load('pedDose.ind.v1',{});
+const inds=d=>[...new Set(d.rules.map(R=>R.ind).filter(Boolean))];
+function hitsOf(d,a,w){const rs=d.rules.map((R,i)=>({R,i,m:match(R,a,w)}));const L=inds(d),v=ind[d.id],okInd=rs.filter(x=>x.m.ok&&x.R.ind).map(x=>x.R.ind);
+  // 未選択なら、この患者に当てはまる最初の適応
+  const sel=L.length<2||v==='*'?'':(L.includes(v)?v:(okInd[0]||L[0]));
+  return {rs,sel,hits:rs.filter(x=>x.m.ok&&(!sel||!x.R.ind||x.R.ind===sel)).sort((a,b)=>(a.R.fold?1:0)-(b.R.fold?1:0))}}
+// 適応の切り替えボタン（適応が2つ以上ある薬だけ）
+function indChips(d,sel,rs){let L=inds(d);if(L.length<2)return '';const ok=[...new Set((rs||[]).filter(x=>x.m.ok&&x.R.ind).map(x=>x.R.ind))];if(!ok.length)return '';L=L.filter(x=>ok.includes(x)||x===sel);if(L.length<2)return '';sel=sel||'*';
+  return `<div class="chips" role="group" aria-label="適応">${[['*','すべて'],...L.map(x=>[x,x])].map(([v,t])=>`<button type="button" class="chip" data-ind="${esc(v)}" data-did="${esc(d.id)}" aria-pressed="${v===sel}">${esc(t)}</button>`).join('')}</div>`}
+function summary(a,w){
+  const rows=[];
+  picks.map(id=>drugs.find(x=>x.id===id)).filter(Boolean).forEach(d=>{
+    const {rs,hits}=hitsOf(d,a,w);
+    if(d.contraAge&&a!=null&&a<d.contraAge-1e-9){rows.push(`<tr><td><a href="#d-${esc(d.id)}">${esc(d.name)}</a></td><td colspan="3"><b style="color:var(--warn)">禁忌：${esc(d.contraText||'')}</b></td></tr>`);return}
+    if(!hits.length){const need=[...new Set(rs.flatMap(x=>x.m.need))];
+      rows.push(`<tr><td><a href="#d-${esc(d.id)}">${esc(d.name)}</a></td><td colspan="3">${need.length?esc(need.join('と'))+'を入力':'<span style="color:var(--warn)">該当する用量なし</span>'}</td></tr>`);return}
+    (hits.some(x=>!x.R.fold)?hits.filter(x=>!x.R.fold):hits).forEach(x=>{const c=calc(d,x.R,w);
+      rows.push(`<tr><td><a href="#d-${esc(d.id)}">${esc(d.name)}</a>${x.R.ind||x.R.label?`<div class="s hint">${esc([x.R.ind,x.R.label].filter(Boolean).join(' '))}</div>`:''}</td>
+        <td>${c.dose?esc(qtxt(d,c.dose[0],c.dose[1],x.R)):'–'}</td>
+        <td>${c.day&&x.R.times?esc(qtxt(d,c.day[0],c.day[1],x.R))+`<div class="s hint">分${x.R.times}</div>`:'–'}</td>
+        <td class="n">${x.R.days?x.R.days+'日':'–'}</td></tr>`)})});
+  return `<div class="sec" style="border-top:0;padding-top:0"><h3>まとめ（${picks.length}剤）</h3><table class="stack"><thead><tr><th>薬剤</th><th>1回量</th><th>1日量</th><th>日数</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+}
+function drugHtml(d,a,w){
+  let h=`<article class="dcard" id="d-${esc(d.id)}" data-did="${esc(d.id)}"><div class="dhead"><h2>${esc(d.name)}${d.verified?'<span class="tag">確認済</span>':'<span class="tag w">要確認</span>'}</h2>
+   <button class="btn ghost" data-unpick="${esc(d.id)}" aria-label="${esc(d.name)}を外す">外す</button></div>
+   <div class="meta">${esc(d.generic||'')} ・ ${esc(d.form)}${d.specs.length?` ・ ${SU(d)}`:''}</div>`+pi(d);
+  if(d.contraAge&&a!=null&&a<d.contraAge-1e-9)h+=`<div class="alert" style="font-weight:700">禁忌：${esc(d.contraText||ageTxt(d.contraAge)+'未満には投与しない')}</div>`;
+  if(!d.verified)h+='<div class="alert">この薬剤データは未確認です。添付文書と照合して、マスタで「確認済」にしてください。</div>';
+  const {rs,hits,sel}=hitsOf(d,a,w);
+  h+=indChips(d,sel,rs);
+  if(!d.rules.length)h+='<div class="note">用量ルールが未登録です</div>';
+  else if(hits.length){const main=hits.filter(x=>!x.R.fold),fold=hits.filter(x=>x.R.fold);
+    main.forEach(x=>h+=ruleCard(d,x.R,w));
+    if(fold.length)h+=main.length?`<details class="sec fold"><summary><b>${esc([...new Set(fold.map(x=>x.R.ind||x.R.label||'その他'))].join('・'))}（普段は折りたたみ）</b></summary>${fold.map(x=>ruleCard(d,x.R,w)).join('')}</details>`:fold.map(x=>ruleCard(d,x.R,w)).join('')}
+  else{const need=[...new Set(rs.flatMap(x=>x.m.need))];
+    h+=sel&&rs.some(x=>x.m.ok&&x.R.ind)?`<div class="alert">「${esc(sel)}」はこの年齢・体重に該当する用量がありません</div>`:need.length&&!rs.some(x=>x.m.out&&!x.m.need.length)?`<div class="note">${need.join('と')}を入れてください</div>`
+      :'<div class="alert">この年齢・体重に該当する用量がありません（添付文書に記載のない年齢・体重の可能性）</div>'}
+  if(hits.length&&d.specs.length&&w){
+    h+=`<div class="sec"><h3>処方量チェック</h3><div class="rx">
+      ${hits.length>1?`<select class="rxR">${hits.map(x=>`<option value="${x.i}">${esc([x.R.ind,x.R.label,condTxt(x.R)].filter(Boolean).join(' '))}</option>`).join('')}</select>`:`<input type="hidden" class="rxR" value="${hits[0].i}">`}
+      ${d.specs.length>1?`<select class="rxS">${d.specs.map((p,i)=>`<option value="${i}">${esc(sn(p))}</option>`).join('')}</select>`:''}
+      <select class="rxB"><option value="dose">1回</option><option value="day">1日</option></select>
+      <input class="rxA" type="text" inputmode="decimal" placeholder="量" style="width:7em"><span class="rxU">${esc(d.specs[0].unit)}</span></div><div class="rxOut"></div></div>`;
+  }
+  if(d.rules.length>1)h+=`<details class="sec"${hits.length?'':' open'}><summary><b>用量ルール一覧</b></summary><table class="stack"><thead><tr><th>区分</th><th>条件</th><th>用量</th><th>回/日</th><th>日数</th></tr></thead><tbody>${rs.map(x=>`<tr class="${x.m.ok?'hit':''}"><td>${esc([x.R.ind,x.R.label].filter(Boolean).join(' '))}</td><td>${esc(condTxt(x.R))}</td><td>${kindTxt(d,x.R)}</td><td class="n">${x.R.times??'–'}</td><td class="n">${x.R.days??'–'}</td></tr>`).join('')}</tbody></table></details>`;
+  h+=formula(d,a,!hits.length);
+  if(d.memo)h+=`<details class="sec"><summary><b>メモ</b></summary><p style="margin:0;white-space:pre-wrap">${esc(d.memo)}</p></details>`;
+  return h+`<div class="row"><button class="btn ghost" data-edit="${esc(d.id)}">この薬剤を編集</button></div></article>`;
+}
+function renderRes(){
+  const el=$('#res'),ds=picks.map(id=>drugs.find(x=>x.id===id)).filter(Boolean);
+  if(!ds.length){el.innerHTML='<p class="empty">一覧から薬剤をタップして追加してください（複数選べます）。<br>薬剤は「薬剤マスタ」で追加できます。</p>';return}
+  const a=age(),w=wt();
+  el.innerHTML=(ds.length>1?summary(a,w)+`<div class="row" style="margin:0 0 8px"><button class="btn ghost" id="unpickAll">すべて外す</button></div>`:'')+ds.map(d=>drugHtml(d,a,w)).join('');
+  el.querySelectorAll('.dcard').forEach(rxCheck);
+}
+function rxCheck(card){
+  if(!card)return;const d=drugs.find(x=>x.id===card.dataset.did),w=wt(),el=card.querySelector('.rxOut');if(!el||!d||!w)return;
+  const q=c=>card.querySelector('.'+c);
+  const a=num(q('rxA').value);if(a==null){el.innerHTML='';return}
+  const R=d.rules[+q('rxR').value];if(!R)return;
+  const sp=d.specs[q('rxS')?+q('rxS').value:0];q('rxU').textContent=sp.unit;const st=sp.mg;
+  const usedWarn=sp.maxUse!=null&&a*sp.mg>sp.maxUse+1e-9;
+  const n=R.times||1,b=q('rxB').value,mg=a*st;
+  const dose=b==='dose'?mg:mg/n,day=b==='dose'?mg*n:mg;
+  const c=calc(d,R,w);let msg=[],ok=true;const tol=1.001;
+  if(!c.err){
+    const ref=R.basis==='day'?day:dose,rr=R.basis==='day'?c.day:c.dose;
+    if(rr){if(ref<rr[0]/tol){ok=false;msg.push('常用量より少ない')}if(ref>rr[1]*tol){ok=false;msg.push('常用量より多い')}}
+  }
+  if(R.maxDose&&dose>R.maxDose*tol){ok=false;msg.push(`1回上限 ${r(R.maxDose)}mg 超過`)}
+  if(R.maxDay&&day>R.maxDay*tol){ok=false;msg.push(`1日上限 ${r(R.maxDay)}mg 超過`)}
+  if(R.maxDayKg&&day/w>R.maxDayKg*tol){ok=false;msg.push(`1日上限 ${r(R.maxDayKg)}mg/kg 超過`)}
+  if(d.adult&&day>d.adult*tol){ok=false;msg.push('成人量超過')}
+  if(usedWarn){ok=false;msg.push(`${sn(sp)}は1回${r(sp.maxUse)}mgまでしか使えない規格`)}
+  el.innerHTML=`<div class="verdict ${ok?'ok':'ng'}">${ok?'範囲内':esc([...new Set(msg)].join('・'))}</div>
+   <div class="meta" style="margin:4px 0 0">1回 ${r(dose,2)}mg（${r(dose/w,2)}mg/kg）・1日 ${r(day,2)}mg（${r(day/w,2)}mg/kg）※1日${n}回として</div>`;
+}
+function renderAll(){ageInfo();renderList();renderRes();if(!$('#v-master').hidden)renderMaster()}
+
+/* ---------- 画面: マスタ ---------- */
+function renderMaster(){
+  $('#mlist').innerHTML=drugs.length?`<table class="stack"><thead><tr><th>薬剤名</th><th>剤形</th><th>含量</th><th>ルール</th><th></th></tr></thead><tbody>${[...drugs].sort(aiu).map(d=>`<tr><td>${esc(d.name)}${d.verified?'':'<span class="tag w">要確認</span>'}<br><span class="hint">${esc(d.generic||'')}</span></td><td>${esc(d.form)}</td><td>${d.specs.length?SU(d):'–'}</td><td>${d.rules.length}件</td><td><button class="btn ghost" data-edit="${esc(d.id)}">編集</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">薬剤がありません。「＋ 薬剤を追加」から登録してください。</p>';
+}
+const opt=(arr,v)=>arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+const sopt=(pairs,v)=>pairs.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('');
+const fi=(c,lab,v,ph='')=>`<label class="hint">${lab}<input class="${c}" inputmode="decimal" value="${esc(v??'')}" placeholder="${ph}"></label>`;
+const ruleRow=R=>`<div class="rule fs" style="margin:10px 0">
+  <div class="rg">
+   <label class="hint">適応（効能）<input class="ri" value="${esc(R.ind||'')}" placeholder="例: 帯状疱疹"></label>
+   <label class="hint">区分名<input class="rl" value="${esc(R.label||'')}" placeholder="例: 小児・治療"></label>
+   ${fi('raf','年齢 以上(歳)',R.ageFrom)}${fi('rat','年齢 未満(歳)',R.ageTo)}${fi('rwf','体重 以上(kg)',R.wFrom)}${fi('rwt','体重 未満(kg)',R.wTo)}
+   <label class="hint">用量の決め方<select class="rk">${sopt([['mgkg','体重あたり mg/kg'],['mg','固定量 mg'],['unit','固定量 製剤単位']],R.kind)}</select></label>
+   <label class="hint">基準<select class="rb">${sopt([['dose','1回量'],['day','1日量']],R.basis)}</select></label>
+   ${fi('rmin','量 下限',R.min)}${fi('rmax','量 上限',R.max,'同じなら空欄可')}${fi('rn','回/日',R.times,'頓用は空欄')}${fi('rd','日数',R.days)}
+   ${fi('rxd','1回上限 mg',R.maxDose)}${fi('rxy','1日上限 mg',R.maxDay)}${fi('rxk','1日上限 mg/kg',R.maxDayKg)}
+   <label class="hint" style="flex-direction:row;align-items:center;gap:8px;grid-column:1/-1"><input type="checkbox" class="rf" style="min-height:auto;width:22px;height:22px"${R.fold?' checked':''}>普段は折りたたむ（予防など、あまり使わない区分）</label>
+   <label class="hint" style="grid-column:1/-1">使う規格（名称をカンマ区切り・空欄＝すべて）<input class="ro" value="${esc((R.only||[]).join(', '))}" placeholder="例: 細粒4mg"></label>
+   <label class="hint" style="grid-column:1/-1">メモ<input class="rm" value="${esc(R.note||'')}"></label>
+  </div><div class="row" style="margin-top:6px"><button class="btn danger" type="button" data-delrule>このルールを削除</button></div></div>`;
+const specRow=p=>`<div class="spec rg" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+   <label class="hint">名称（任意）<input class="pl" value="${esc(p.label||'')}" placeholder="例: 錠20mg・顆粒"></label>
+   ${fi('pm','含量(mg)',p.mg)}
+   <label class="hint">単位<select class="pu">${opt(UNITS,p.unit)}</select></label>
+   <label class="hint">分割<select class="ps">${sopt([['none','しない'],['half','1/2まで'],['free','自由']],p.split)}</select></label>
+   ${fi('px','使える1回量の上限(mg)',p.maxUse,'制限なし')}
+   <label class="hint">YJコード<input class="py" value="${esc(p.yj||'')}"></label>
+   <button class="btn danger" type="button" data-delspec style="align-self:end">削除</button></div>`;
+let editFrom='master'; // どこから編集を開いたか（保存後に戻る先）
+function openEditor(id){
+  const d=id?drugs.find(x=>x.id===id):norm({id:null,name:'',form:'散剤・DS',specs:[],rules:[R_({})]});
+  editing=d.id;switchTab('master');$('#editor').hidden=false;
+  $('#editor').innerHTML=`<form id="ef" class="fs" novalidate><legend>${id?'薬剤を編集':'薬剤を追加'}</legend>
+   <div class="form">
+    <label>薬剤名 *<input name="name" required value="${esc(d.name)}"></label>
+    <label>一般名<input name="generic" value="${esc(d.generic)}"></label>
+    <label>別名（先発品名など・検索用）<input name="alias" value="${esc(d.alias||'')}" placeholder="例: ムコダイン"></label>
+    <label>剤形<select name="form">${opt(FORMS,d.form)}</select></label>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="noAlt" style="min-height:auto;width:22px;height:22px"${d.noAlt?' checked':''}>別規格の組み合わせを表示しない</label>
+    <label>添付文書URL（任意）<input name="piUrl" type="url" value="${esc(d.piUrl||'')}"></label>
+   </div>
+   <fieldset class="fs"><legend>規格（含量・剤形）</legend>
+    <p class="hint" style="margin-top:0">錠剤と顆粒など、剤形や単位が違う規格も1つの薬剤にまとめられます。含量は製剤1単位あたりの成分量（力価）。</p>
+    <div id="specs">${(d.specs.length?d.specs:[S_({})]).map(specRow).join('')}</div>
+    <button class="btn ghost" type="button" id="addSpec">＋ 規格を追加</button>
+   </fieldset>
+   <fieldset class="fs"><legend>用量ルール</legend>
+    <p class="hint" style="margin-top:0">年齢・体重の条件に合うルールがすべて表示されます。条件を空欄にすると全員に当てはまります。年齢は歳で入力（6ヶ月＝0.5）。</p>
+    <div id="rules">${d.rules.map(ruleRow).join('')}</div>
+    <button class="btn ghost" type="button" id="addRule">＋ ルールを追加</button>
+   </fieldset>
+   <div class="form">
+    <label>禁忌の年齢（未満・歳.ヶ月）<input name="contraAge" inputmode="decimal" value="${d.contraAge?esc((()=>{const m=Math.round(d.contraAge*12);return Math.floor(m/12)+'.'+(m%12)})()):''}" placeholder="例 0.1＝1ヶ月未満"></label>
+    <label>禁忌の表示文<input name="contraText" value="${esc(d.contraText||'')}" placeholder="例: 新生児は禁忌"></label>
+    <label>成人1日量(mg)<input name="adult" inputmode="decimal" value="${esc(d.adult??'')}"><span class="hint">1日量の上限チェックと換算式に使用（任意）</span></label>
+    <label class="wide">メモ<textarea name="memo" style="min-height:70px;font-family:inherit;font-size:15px">${esc(d.memo||'')}</textarea></label>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="verified" style="min-height:auto;width:22px;height:22px"${d.verified?' checked':''}>添付文書で確認済</label>
+   </div>
+   <p id="eErr" class="alert" hidden></p>
+   <div class="row"><button class="btn" type="submit">保存</button><button class="btn ghost" type="button" id="eCancel">キャンセル</button>${id?'<button class="btn danger" type="button" id="eDel">削除</button>':''}</div>
+  </form>`;
+  $('#editor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function submitEditor(e){
+  e.preventDefault();const f=e.target,g=n=>f.elements[n].value;
+  const err=m=>{$('#eErr').textContent=m;$('#eErr').hidden=false};
+  if(!g('name').trim())return err('薬剤名を入力してください');
+  const v=(el,c)=>num(el.querySelector('.'+c).value);
+  const specs=[...f.querySelectorAll('.spec')].map(el=>S_({label:el.querySelector('.pl').value.trim(),mg:v(el,'pm'),unit:el.querySelector('.pu').value,
+    split:el.querySelector('.ps').value,maxUse:v(el,'px'),yj:(YJ(el.querySelector('.py').value)[0]||'')})).filter(p=>p.mg>0);
+  const rules=[];
+  for(const el of f.querySelectorAll('.rule')){
+    let min=v(el,'rmin'),max=v(el,'rmax');if(min==null&&max==null)continue;if(min==null)min=max;if(max==null)max=min;
+    if(min>max)return err('ルールの量の下限が上限より大きくなっています');
+    rules.push(R_({ind:el.querySelector('.ri').value.trim(),label:el.querySelector('.rl').value.trim(),ageFrom:v(el,'raf'),ageTo:v(el,'rat'),wFrom:v(el,'rwf'),wTo:v(el,'rwt'),
+      kind:el.querySelector('.rk').value,basis:el.querySelector('.rb').value,min,max,times:v(el,'rn'),days:v(el,'rd'),
+      maxDose:v(el,'rxd'),maxDay:v(el,'rxy'),maxDayKg:v(el,'rxk'),note:el.querySelector('.rm').value.trim(),
+      only:el.querySelector('.ro').value.split(/[,、，]/).map(t=>t.trim()).filter(Boolean),fold:el.querySelector('.rf').checked}));
+  }
+  const d=norm({id:editing||'d'+Date.now(),name:g('name').trim(),generic:g('generic').trim(),alias:g('alias').trim(),form:g('form'),
+   specs,noAlt:f.elements.noAlt.checked,
+   piUrl:g('piUrl').trim(),rules,rev:99,adult:num(g('adult')),contraAge:(()=>{const t=g('contraAge').normalize('NFKC').trim().match(/^(\d+)(?:\.(\d{1,2}))?$/);return t?(+t[1])+(+(t[2]||0))/12:null})(),contraText:g('contraText').trim(),memo:g('memo').trim(),verified:f.elements.verified.checked});
+  const i=drugs.findIndex(x=>x.id===d.id);if(i>=0)drugs[i]=d;else drugs.push(d);
+  save(KEY,drugs);closeEditor();if(editFrom==='calc'){switchTab('calc');renderAll();$('#d-'+CSS.escape(d.id))?.scrollIntoView({block:'start'})}else{renderAll();switchTab('master')}
+}
+function closeEditor(){editing=null;$('#editor').hidden=true;$('#editor').innerHTML=''}
+function switchTab(t){
+  $('#tab-calc').setAttribute('aria-selected',t==='calc');$('#tab-master').setAttribute('aria-selected',t==='master');
+  $('#v-calc').hidden=t!=='calc';$('#v-master').hidden=t!=='master';if(t==='master')renderMaster();
+}
+
+/* ---------- イベント ---------- */
+['#age','#wt'].forEach(s=>$(s).addEventListener('input',()=>{savePt();renderAll()}));
+$('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();renderAll();$('#age').focus()};
+$('#q').addEventListener('input',renderList);
+$('#tab-calc').onclick=()=>switchTab('calc');$('#tab-master').onclick=()=>switchTab('master');
+$('#newDrug').onclick=()=>{editFrom='master';openEditor(null)};
+document.addEventListener('click',e=>{
+  const it=e.target.closest('.item');if(it){const id=it.dataset.id;
+    if(picks.includes(id))picks=picks.filter(x=>x!==id);else{picks.push(id);if($('#q').value){$('#q').value='';$('#q').focus()}}
+    savePicks();renderList();renderRes();return}
+  const up=e.target.closest('[data-unpick]');if(up){picks=picks.filter(x=>x!==up.dataset.unpick);savePicks();renderList();renderRes();return}
+  const ch=e.target.closest('.chip');if(ch){ind[ch.dataset.did]=ch.dataset.ind;save('pedDose.ind.v1',ind);renderRes();return}
+  if(e.target.id==='unpickAll'){picks=[];savePicks();renderList();renderRes();return}
+  const ed=e.target.closest('[data-edit]');if(ed){editFrom=ed.closest('#v-calc')?'calc':'master';openEditor(ed.dataset.edit);return}
+  if(e.target.closest('[data-delspec]')){e.target.closest('.spec').remove();return}
+  if(e.target.id==='addSpec'){$('#specs').insertAdjacentHTML('beforeend',specRow(S_({})));return}
+  if(e.target.closest('[data-delrule]')){e.target.closest('.rule').remove();return}
+  if(e.target.id==='addRule'){$('#rules').insertAdjacentHTML('beforeend',ruleRow(R_({})));return}
+  if(e.target.id==='eCancel'){closeEditor();if(editFrom==='calc')switchTab('calc');return}
+  if(e.target.id==='eDel'){
+    if(e.target.dataset.sure){drugs=drugs.filter(x=>x.id!==editing);save(KEY,drugs);picks=picks.filter(x=>x!==editing);savePicks();closeEditor();renderAll()}
+    else{e.target.dataset.sure='1';e.target.textContent='もう一度押すと削除'}
+  }
+});
+document.addEventListener('submit',e=>{if(e.target.id==='ef')submitEditor(e)});
+const isRx=t=>['rxA','rxB','rxS','rxR'].some(c=>t.classList&&t.classList.contains(c));
+document.addEventListener('input',e=>{if(isRx(e.target))rxCheck(e.target.closest('.dcard'))});
+document.addEventListener('change',e=>{if(isRx(e.target))rxCheck(e.target.closest('.dcard'))});
+
+const io=(mode)=>{$('#io').hidden=false;$('#ioText').value=mode==='exp'?JSON.stringify(drugs,null,1):'';
+  $('#ioHint').textContent=mode==='exp'?'この内容をコピーまたは保存して、別の端末で「読み込み」に貼り付けてください。':'バックアップしたJSONを貼り付けるか、ファイルを選んで「この内容で置き換え」を押してください。'};
+$('#expBtn').onclick=()=>io('exp');$('#impBtn').onclick=()=>io('imp');$('#ioClose').onclick=()=>$('#io').hidden=true;
+$('#ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ioText').value);$('#ioCopy').textContent='コピーしました'}catch(e){$('#ioText').select();$('#ioCopy').textContent='選択しました（Ctrl+C）'}};
+$('#ioSave').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#ioText').value],{type:'application/json'}));a.download='小児薬用量マスタ.json';a.click()}catch(e){}};
+$('#ioFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('#ioText').value=rd.result};rd.readAsText(f)};
+$('#ioApply').onclick=()=>{try{const v=JSON.parse($('#ioText').value);if(!Array.isArray(v)||v.some(x=>!x||typeof x.name!=='string'))throw 0;
+  drugs=v.map(x=>norm({...x,id:String(x.id||'d'+Math.random().toString(36).slice(2))}));save(KEY,drugs);picks=[];savePicks();$('#io').hidden=true;renderAll()}
+  catch(e){$('#ioHint').textContent='読み込めませんでした。JSONの形式を確認してください。'}};
+
+renderAll();
+}
+</script>
+</body>
+</html>
