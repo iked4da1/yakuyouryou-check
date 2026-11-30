@@ -241,8 +241,8 @@ const DEFAULTS=[
          R_({fold:true,label:'予防',ageFrom:12,wFrom:80,kind:'mg',min:80,max:80,times:1,days:1,note:'単回'})],
   memo:SRC+'顆粒1包0.5g＝10mg。20mg以上を投与する際は10mg錠を使用しない（10mg錠と20mg錠・顆粒は生物学的同等性が示されていない）。予防は20kg未満の小児の用量記載なし。'},
  {id:'s13',name:'フェキソフェナジン塩酸塩DS5%「トーワ」',generic:'フェキソフェナジン塩酸塩',form:'散剤・DS',strengths:[50],unit:'g',split:'free',yj:['4490023R2035'],
-  rules:[R_({ageFrom:0.5,ageTo:2,kind:'mg',min:15,max:15,times:2}),R_({ageFrom:2,ageTo:12,kind:'mg',min:30,max:30,times:2}),R_({label:'12歳以上・成人',ageFrom:12,kind:'mg',min:60,max:60,times:2})],
-  memo:SRC+'用時懸濁。症状により適宜増減。'},
+  rules:[R_({label:'小児',ageFrom:0.5,ageTo:2,kind:'mg',min:15,max:15,times:2,note:'DS0.3g'}),R_({label:'小児',ageFrom:2,ageTo:12,kind:'mg',min:30,max:30,times:2,note:'DS0.6g'}),R_({label:'12歳以上・成人',ageFrom:12,kind:'mg',min:60,max:60,times:2,note:'DS1.2g'})],
+  memo:SRC+'1g中フェキソフェナジン塩酸塩50mg。用時懸濁（懸濁後は速やかに使用）。症状により適宜増減。6ヵ月未満の乳児は臨床試験なし。アスパルテーム（フェニルアラニン）含有。'},
  {id:'s14',name:'プランルカストDS10%「日医工」',generic:'プランルカスト水和物',form:'散剤・DS',strengths:[100],unit:'g',split:'free',yj:['4490017R1173'],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:7,max:7,times:2,maxDayKg:10,maxDay:450,note:'朝食後・夕食後。年齢・症状により適宜増減、1日最高10mg/kg'})],
   memo:SRC+'成人の通常量450mg/日（DS 4.5g/日）を超えない。用時懸濁。'},
@@ -349,7 +349,7 @@ const DEFAULTS=[
          R_({ind:'増量',label:'18歳以上',ageFrom:18,kind:'mg',basis:'day',min:80,max:80,times:1,note:'1日80mgまでの増量は1週間以上の間隔。1日1回又は2回'}),
          R_({ind:'維持',label:'18歳以上',ageFrom:18,kind:'mg',basis:'day',min:80,max:120,times:1,maxDay:120,note:'1日80〜120mgで維持。80mgからの増量は2週間以上の間隔。1日1回又は2回。最高120mg'})],
   memo:SRC+'1mL中アトモキセチン4mg。6歳未満の有効性・安全性は未確立。適応ボタンの「開始／増量／維持」で段階を切り替え。MAO阻害剤併用・重篤な心血管障害・褐色細胞腫・閉塞隅角緑内障は禁忌。'}
-].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:21,...d}));
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:22,...d}));
 const REMOVED=['s3','s12','s17','s18']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ // 統合して無くなったサンプル
 
 const $=s=>document.querySelector(s);
