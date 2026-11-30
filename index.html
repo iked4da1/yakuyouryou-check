@@ -52,6 +52,10 @@ input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px
 .chk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--band);color:#fff;font-size:13px;margin-right:6px;vertical-align:1px}
 .dcard{border-top:3px solid var(--band);padding-top:14px;margin-bottom:28px}
 .dhead{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.vcard{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.vcard.done{border-left-color:var(--band);opacity:.85}
+.vlist{margin:0;padding-left:1.1em;font-size:15px}
+.vlist li{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .chip{border:1.5px solid var(--band);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px;font-weight:700;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--band);color:#fff}
@@ -337,7 +341,7 @@ function norm(d){
   return x;
 }
 // 未編集・未確認のサンプルは最新版に更新（編集したものは rev:99 になり対象外）
-const refresh=x=>{const n=DEFAULTS.find(z=>z.id===x.id);return n&&!x.verified&&(x.rev||0)<n.rev?structuredClone(n):x};
+const refresh=x=>{const n=DEFAULTS.find(z=>z.id===x.id);if(!n||x.rev===99||(x.rev||0)>=n.rev)return x;return {...structuredClone(n),updated:!!x.verified}};
 let drugs=(load(KEY,null)||[]).filter(x=>!(REMOVED.includes(x.id)&&!x.verified&&(x.rev||0)<99)).map(refresh).map(norm);
 { // 新しく追加されたサンプル薬剤を一度だけ補充（削除したものは戻さない）
   const seen=new Set(load(SEEN,drugs.length?['s1','s2','s3','s4']:[]));
@@ -516,7 +520,7 @@ function drugHtml(d,a,w){
    <button class="btn ghost" data-unpick="${esc(d.id)}" aria-label="${esc(d.name)}を外す">外す</button></div>
    <div class="meta">${esc(d.generic||'')} ・ ${esc(d.form)}${d.specs.length?` ・ ${SU(d)}`:''}</div>`+pi(d);
   if(d.contraAge&&a!=null&&a<d.contraAge-1e-9)h+=`<div class="alert" style="font-weight:700">禁忌：${esc(d.contraText||ageTxt(d.contraAge)+'未満には投与しない')}</div>`;
-  if(!d.verified)h+='<div class="alert">この薬剤データは未確認です。添付文書と照合して、マスタで「確認済」にしてください。</div>';
+  if(!d.verified)h+=`<div class="alert" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${d.updated?'確認後にデータが更新されました。もう一度照合してください。':'未確認のデータです。添付文書と照合してください。'}</span><button class="btn ghost" data-verify="${esc(d.id)}" style="padding:6px 12px;min-height:36px">確認済にする</button></div>`;
   const {rs,hits,sel}=hitsOf(d,a,w);
   h+=indChips(d,sel,rs);
   if(!d.rules.length)h+='<div class="note">用量ルールが未登録です</div>';
@@ -570,8 +574,29 @@ function rxCheck(card){
 function renderAll(){ageInfo();renderList();renderRes();if(!$('#v-master').hidden)renderMaster()}
 
 /* ---------- 画面: マスタ ---------- */
+// 登録内容を添付文書と見比べやすい文章にする
+function ruleTxt(d,R){const t=[];
+  t.push(`${R.ind?'【'+esc(R.ind)+'】':''}${R.label?esc(R.label)+' ':''}${esc(condTxt(R))}：<b>${kindTxt(d,R)}</b>`);
+  if(R.times)t.push(`1日${R.times}回`);else t.push('回数指定なし（頓用など）');
+  if(R.maxDose)t.push(`1回上限 ${r(R.maxDose)}mg`);if(R.maxDay)t.push(`1日上限 ${r(R.maxDay)}mg`);if(R.maxDayKg)t.push(`1日上限 ${r(R.maxDayKg)}mg/kg`);
+  if(R.days)t.push(`${R.days}日`);if((R.only||[]).length)t.push(`使う規格：${esc(R.only.join('・'))}`);if(R.fold)t.push('折りたたみ');
+  return t.join(' ／ ')+(R.note?`<div class="hint">${esc(R.note)}</div>`:'')}
+const specTxt=p=>`${esc(sn(p))}：1${esc(p.unit)}＝${r(p.mg,3)}mg${p.split==='none'?'（分割しない）':p.split==='half'?'（1/2まで）':''}${p.maxUse!=null?`（1回${r(p.maxUse)}mgまで）`:''}`;
+let onlyTodo=true;
 function renderMaster(){
-  $('#mlist').innerHTML=drugs.length?`<table class="stack"><thead><tr><th>薬剤名</th><th>剤形</th><th>含量</th><th>ルール</th><th></th></tr></thead><tbody>${[...drugs].sort(aiu).map(d=>`<tr><td>${esc(d.name)}${d.verified?'':'<span class="tag w">要確認</span>'}<br><span class="hint">${esc(d.generic||'')}</span></td><td>${esc(d.form)}</td><td>${d.specs.length?SU(d):'–'}</td><td>${d.rules.length}件</td><td><button class="btn ghost" data-edit="${esc(d.id)}">編集</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">薬剤がありません。「＋ 薬剤を追加」から登録してください。</p>';
+  const todo=drugs.filter(d=>!d.verified).length;
+  const ds=[...drugs].sort((a,b)=>(a.verified?1:0)-(b.verified?1:0)||aiu(a,b)).filter(d=>!onlyTodo||!d.verified);
+  $('#mlist').innerHTML=`<div class="row" style="align-items:center;margin:0 0 10px"><b>要確認 ${todo} / 全 ${drugs.length}剤</b>
+    <label style="display:flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" id="onlyTodo" style="min-height:auto;width:20px;height:20px"${onlyTodo?' checked':''}>要確認だけ表示</label></div>`+
+   (ds.length?ds.map(d=>`<article class="vcard${d.verified?' done':''}">
+     <div class="dhead"><h3 style="margin:0;font-size:17px">${esc(d.name)}${d.verified?'<span class="tag">確認済</span>':d.updated?'<span class="tag w">更新・要再確認</span>':'<span class="tag w">要確認</span>'}</h3>
+       <button class="btn ${d.verified?'ghost':''}" data-verify="${esc(d.id)}" style="flex:none;padding:6px 12px;min-height:40px">${d.verified?'確認を外す':'✓ 確認済にする'}</button></div>
+     <div class="hint" style="margin:2px 0 6px">${esc(d.generic||'')}${d.alias?'（'+esc(d.alias)+'）':''} ・ ${esc(d.form)}</div>
+     ${pi(d).replace('margin:0 0 14px','margin:0 0 8px')}
+     <ul class="vlist"><li><b>規格</b>　${d.specs.length?d.specs.map(specTxt).join('<br>'):'未登録'}</li>
+       ${d.rules.map(R=>`<li>${ruleTxt(d,R)}</li>`).join('')||'<li>用量ルール未登録</li>'}
+       ${d.adult?`<li>成人1日量（上限・換算用）：${r(d.adult)}mg</li>`:''}${d.contraText?`<li>禁忌：${esc(d.contraText)}</li>`:''}</ul>
+     <div class="row" style="margin-top:6px"><button class="btn ghost" data-edit="${esc(d.id)}">編集</button></div></article>`).join(''):'<p class="empty">要確認の薬剤はありません 🎉</p>');
 }
 const opt=(arr,v)=>arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
 const sopt=(pairs,v)=>pairs.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('');
@@ -672,6 +697,8 @@ document.addEventListener('click',e=>{
     savePicks();renderList();renderRes();return}
   const up=e.target.closest('[data-unpick]');if(up){picks=picks.filter(x=>x!==up.dataset.unpick);savePicks();renderList();renderRes();return}
   const ch=e.target.closest('.chip');if(ch){ind[ch.dataset.did]=ch.dataset.ind;save('pedDose.ind.v1',ind);renderRes();return}
+  const vf=e.target.closest('[data-verify]');if(vf){const d=drugs.find(x=>x.id===vf.dataset.verify);if(d){d.verified=!d.verified;d.updated=false;d.verifiedAt=d.verified?new Date().toISOString().slice(0,10):null;save(KEY,drugs);renderAll()}return}
+  if(e.target.id==='onlyTodo'){onlyTodo=e.target.checked;renderMaster();return}
   if(e.target.id==='unpickAll'){picks=[];savePicks();renderList();renderRes();return}
   const ed=e.target.closest('[data-edit]');if(ed){editFrom=ed.closest('#v-calc')?'calc':'master';openEditor(ed.dataset.edit);return}
   if(e.target.closest('[data-delspec]')){e.target.closest('.spec').remove();return}
