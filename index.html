@@ -206,8 +206,6 @@ const DEFAULTS=[
   specs:[S_({label:'0.5mg',mg:0.5,unit:'枚',split:'none',yj:'2259707S1217'}),S_({label:'1mg',mg:1,unit:'枚',split:'none',yj:'2259707S2213'}),S_({label:'2mg',mg:2,unit:'枚',split:'none',yj:'2259707S3210'})],
   rules:[R_({ageFrom:0.5,ageTo:3,kind:'mg',min:0.5,max:0.5,times:1}),R_({ageFrom:3,ageTo:9,kind:'mg',min:1,max:1,times:1}),R_({ageFrom:9,kind:'mg',min:2,max:2,times:1})],
   memo:'1日1回 胸部・背部・上腕部のいずれかに貼付。'},
- {id:'s5',name:'カルボシステインシロップ5%「タカタ」',alias:'ムコダイン',generic:'L-カルボシステイン',form:'水剤・シロップ',strengths:[50],unit:'mL',split:'free',yj:['2233002Q1108'],
-  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:30,max:30,times:3})],memo:SRC+'1mL中L-カルボシステイン50mg。幼・小児用（成人用量なし）。体重kgあたり1日30mgを3回に分割。年齢、体重、症状により適宜増減。（1回0.2mL/kgは計算値で、添付文書にmL換算の記載はない）'},
  {id:'s6',name:'アスベリン（散10%・DS2%・シロップ0.5%）',generic:'チペピジンヒベンズ酸塩',form:'散剤・DS',specs:[S_({label:'DS2%',mg:20,unit:'g',yj:'2249003R1043'}),S_({label:'散10%',mg:100,unit:'g',yj:'2249003B1037'}),S_({label:'シロップ0.5%',mg:5,unit:'mL',yj:'2249003Q1048'})],
   rules:[R_({label:'小児',ageTo:1,kind:'mg',basis:'day',min:5,max:20,times:3}),R_({label:'小児',ageFrom:1,ageTo:3,kind:'mg',basis:'day',min:10,max:25,times:3}),R_({label:'小児',ageFrom:3,ageTo:6,kind:'mg',basis:'day',min:15,max:40,times:3}),R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:60,max:120,times:3})],adult:120,
   memo:SRC+'mgはチペピジンクエン酸塩として（散10%=100mg/g、DS2%=20mg/g、シロップ0.5%=5mg/mL）。6歳以上15歳未満の小児用量の記載なし（成人1日量120mgからの換算を参考に。メーカーも換算での補完を想定）。'},
@@ -265,10 +263,11 @@ const DEFAULTS=[
          R_({label:'小児',ageFrom:7,ageTo:15,kind:'mg',basis:'day',min:400,max:1000,times:3,note:'1日3〜4回に分割（シロップ添付文書の年齢別量）'}),
          R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:750,max:2000,times:3,note:'1日3〜4回に分割'})],adult:2000,
   memo:SRC+'小児の年齢別1日量はシロップの添付文書の表より（表の「～1歳」は2歳未満として登録）。散の添付文書には小児量の記載なし。トロンビン投与中は禁忌。'},
- {id:'s20',name:'カルボシステインDS50%「タカタ」',alias:'ムコダイン',generic:'L-カルボシステイン',form:'散剤・DS',
-  specs:[S_({label:'DS50%',mg:500,unit:'g',yj:'2233002R2037'})],
-  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:10,times:3,note:'体重kgあたり1回10mg（本剤0.02g）'}),R_({label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:500,max:500,times:3,note:'1回500mg（本剤1.0g）'})],
-  memo:SRC+'1g中L-カルボシステイン500mg。用時懸濁。年齢、症状により適宜増減。小児の適応に滲出性中耳炎の排液を含む（成人にはなし）。アスパルテーム（フェニルアラニン）含有。'},
+ {id:'s20',name:'カルボシステイン「タカタ」（DS50%・シロップ5%）',alias:'ムコダイン',generic:'L-カルボシステイン',form:'散剤・DS',
+  specs:[S_({label:'DS50%',mg:500,unit:'g',yj:'2233002R2037'}),S_({label:'シロップ5%',mg:50,unit:'mL',yj:'2233002Q1108'})],
+  rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:10,times:3,note:'DS：1回10mg/kg（0.02g/kg）を1日3回。シロップ：1日30mg/kgを3回に分割（＝1回10mg/kg）'}),
+         R_({label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:500,max:500,times:3,only:['DS50%'],note:'DSのみ。1回500mg（本剤1.0g）を1日3回。シロップは幼・小児用で成人用量なし'})],
+  memo:SRC+'DS50%：1g中L-カルボシステイン500mg。用時懸濁。年齢、症状により適宜増減。小児の適応に滲出性中耳炎の排液を含む（成人にはなし）。アスパルテーム（フェニルアラニン）含有。\nシロップ5%：1mL中50mg。幼・小児用（成人用量なし）。体重kgあたり1日30mgを3回に分割。年齢、体重、症状により適宜増減。（1回0.2mL/kgは計算値で、添付文書にmL換算の記載はない）'},
  {id:'s21',name:'アシクロビルDS80%「サワイ」',generic:'アシクロビル',form:'散剤・DS',
   specs:[S_({label:'DS80%',mg:800,unit:'g',yj:'6250002R1048'})],
   rules:[R_({ind:'単純疱疹',label:'小児',ageTo:15,kind:'mgkg',min:20,max:20,times:4,maxDose:200,days:5,note:'1回最高200mg。5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
@@ -356,8 +355,8 @@ const DEFAULTS=[
          R_({label:'6歳以上の小児',ageFrom:6,ageTo:15,kind:'mg',basis:'dose',min:25,max:25,times:1,note:'DS0.5g。1日1回就寝前ないし1日2回（朝・就寝前）'}),
          R_({label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:50,max:50,times:1,note:'DS1g。1日1回就寝前ないし1日2回（朝・就寝前）'})],
   memo:SRC+'成分量はμg（1g中プロカテロール塩酸塩水和物50μg）。この薬は数値をμgで登録しているので、編集画面の「mg」の欄はμgとして読み替える。用時溶解、溶解後はできるだけ速やかに使用。年齢、症状により適宜増減。6歳未満の体重別1回量の目安（添付文書7項）：4kg 0.1g・10kg 0.25g・20kg 0.5g。気管支喘息の長期管理は吸入ステロイド等が基本。成人と小児の境目は添付文書に記載がないため15歳としている。'},
-].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:29,...d}));
-const REMOVED=['s3','s12','s17','s18']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ // 統合して無くなったサンプル
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:30,...d}));
+const REMOVED=['s3','s12','s17','s18','s5']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ。s5: カルボシステインシロップをs20に統合 // 統合して無くなったサンプル
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
