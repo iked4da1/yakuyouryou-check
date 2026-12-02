@@ -45,7 +45,7 @@ input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:transparent;color:var(--warn);border:1px solid var(--warn)}
 .grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px}
-@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.list{max-height:45vh}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.list{max-height:32vh}}
 .list{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto;margin-top:10px}
 .item{flex:none;display:block;width:100%;line-height:1.4;text-align:left;background:var(--card);color:var(--ink);border:2px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer;min-height:44px}
 .item[aria-current=true]{border-color:var(--band)}
@@ -124,6 +124,7 @@ main.band{padding-top:14px}
 .list{gap:4px;margin-top:8px}
 .item{padding:7px 12px;font-size:15px}
 .item small{font-size:12px}
+@media(max-width:760px){.list{max-height:32vh}} /* スマホでは一覧を短くして下へスクロールしやすく */
 .tag{font-size:11px;padding:0 6px}
 @media(max-width:600px){main.band{padding:12px 12px 24px}}
 </style>
@@ -743,7 +744,7 @@ function switchTab(t){
 
 /* ---------- イベント ---------- */
 ['#age','#wt'].forEach(s=>$(s).addEventListener('input',()=>{savePt();renderAll()}));
-$('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();renderAll();$('#age').focus()};
+$('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();picks=[];savePicks();renderAll();$('#age').focus()};
 $('#q').addEventListener('input',renderList);
 $('#tab-calc').onclick=()=>switchTab('calc');$('#tab-master').onclick=()=>switchTab('master');
 $('#newDrug').onclick=()=>{editFrom='master';openEditor(null)};
