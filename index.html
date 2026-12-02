@@ -202,28 +202,28 @@ const DEFAULTS=[
   specs:[S_({label:'50mg',mg:50,unit:'個',split:'free',yj:'1141700J1045'}),S_({label:'100mg',mg:100,unit:'個',split:'free',yj:'1141700J2130'}),S_({label:'200mg',mg:200,unit:'個',split:'free',yj:'1141700J3110'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:15,maxDose:500,maxDay:1500,maxDayKg:60,note:'投与間隔4〜6時間以上。1回最大500mg・1日最大1500mg'})],adult:null,
   memo:SRC+'1日総量60mg/kgを限度、かつ1回500mg・1日1500mgまで。アスピリン喘息（既往含む）は1回300mg以下。'},
- {id:'s4',name:'ツロブテロールテープ「久光」',generic:'ツロブテロール',form:'テープ',noAlt:true,
+ {id:'s4',name:'ツロブテロールテープ',maker:'久光',generic:'ツロブテロール',form:'テープ',noAlt:true,
   specs:[S_({label:'0.5mg',mg:0.5,unit:'枚',split:'none',yj:'2259707S1217'}),S_({label:'1mg',mg:1,unit:'枚',split:'none',yj:'2259707S2213'}),S_({label:'2mg',mg:2,unit:'枚',split:'none',yj:'2259707S3210'})],
   rules:[R_({ageFrom:0.5,ageTo:3,kind:'mg',min:0.5,max:0.5,times:1}),R_({ageFrom:3,ageTo:9,kind:'mg',min:1,max:1,times:1}),R_({ageFrom:9,kind:'mg',min:2,max:2,times:1})],
   memo:'1日1回 胸部・背部・上腕部のいずれかに貼付。'},
  {id:'s6',name:'アスベリン（散10%・DS2%・シロップ0.5%）',generic:'チペピジンヒベンズ酸塩',form:'散剤・DS',specs:[S_({label:'DS2%',mg:20,unit:'g',yj:'2249003R1043'}),S_({label:'散10%',mg:100,unit:'g',yj:'2249003B1037'}),S_({label:'シロップ0.5%',mg:5,unit:'mL',yj:'2249003Q1048'})],
   rules:[R_({label:'小児',ageTo:1,kind:'mg',basis:'day',min:5,max:20,times:3}),R_({label:'小児',ageFrom:1,ageTo:3,kind:'mg',basis:'day',min:10,max:25,times:3}),R_({label:'小児',ageFrom:3,ageTo:6,kind:'mg',basis:'day',min:15,max:40,times:3}),R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:60,max:120,times:3})],adult:120,
   memo:SRC+'mgはチペピジンクエン酸塩として（散10%=100mg/g、DS2%=20mg/g、シロップ0.5%=5mg/mL）。6歳以上15歳未満の小児用量の記載なし（成人1日量120mgからの換算を参考に。メーカーも換算での補完を想定）。'},
- {id:'s7',name:'オセルタミビルDS3%「トーワ」',generic:'オセルタミビルリン酸塩',form:'散剤・DS',strengths:[30],unit:'g',split:'free',yj:['6250021R1040'],
+ {id:'s7',name:'オセルタミビルDS3%',maker:'トーワ',generic:'オセルタミビルリン酸塩',form:'散剤・DS',strengths:[30],unit:'g',split:'free',yj:['6250021R1040'],
   rules:[R_({label:'治療',ageTo:1,kind:'mgkg',basis:'dose',min:3,max:3,times:2,days:5,maxDose:75,note:'新生児・乳児'}),
          R_({label:'治療',ageFrom:1,ageTo:15,kind:'mgkg',basis:'dose',min:2,max:2,times:2,days:5,maxDose:75,note:'幼小児'}),
          R_({label:'治療 成人',ageFrom:15,kind:'mg',basis:'dose',min:75,max:75,times:2,days:5}),
          R_({fold:true,label:'予防',ageFrom:1,ageTo:15,kind:'mgkg',basis:'dose',min:2,max:2,times:1,days:10,maxDose:75,note:'幼小児'}),
          R_({fold:true,label:'予防 成人',ageFrom:15,kind:'mg',basis:'dose',min:75,max:75,times:1,days:10,note:'7〜10日間'})],
   memo:SRC+'mgはオセルタミビルとして。1回最高用量75mg。用時懸濁。'},
- {id:'s8',name:'オロパタジン塩酸塩顆粒0.5%「トーワ」',generic:'オロパタジン塩酸塩',form:'散剤・DS',strengths:[5],unit:'g',split:'free',yj:['4490025D1030'],
+ {id:'s8',name:'オロパタジン塩酸塩顆粒0.5%',maker:'トーワ',generic:'オロパタジン塩酸塩',form:'散剤・DS',strengths:[5],unit:'g',split:'free',yj:['4490025D1030'],
   rules:[R_({label:'小児',ageFrom:2,ageTo:7,kind:'mg',min:2.5,max:2.5,times:2,note:'顆粒0.5g。朝及び就寝前'}),R_({label:'7歳以上・成人',ageFrom:7,kind:'mg',min:5,max:5,times:2})],memo:SRC+'朝及び就寝前の1日2回。2歳未満は用量の記載なし。小児の適応はアレルギー性鼻炎・蕁麻疹・皮膚疾患（湿疹・皮膚炎、皮膚そう痒症）に伴うそう痒。'},
- {id:'s9',name:'クラリスロマイシンDS10%小児用「サワイ」',generic:'クラリスロマイシン',form:'散剤・DS',strengths:[100],unit:'g',split:'free',yj:['6149003R1054'],
+ {id:'s9',name:'クラリスロマイシンDS10%小児用',maker:'サワイ',generic:'クラリスロマイシン',form:'散剤・DS',strengths:[100],unit:'g',split:'free',yj:['6149003R1054'],
   rules:[R_({ind:'一般感染症',label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:10,max:15,times:2,maxDay:400,note:'2〜3回に分割'}),
          R_({ind:'レジオネラ肺炎',label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:15,max:15,times:2,maxDay:400,note:'2〜3回に分割'}),
          R_({ind:'AIDSに伴う播種性MAC症',fold:true,label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:15,max:15,times:2,note:'1日2回に分割。400mg上限の規定なし'})],
   memo:SRC+'mgは力価。一般感染症（レジオネラ含む）では小児の1日量は成人標準用量（1日400mg）を上限。MAC症にはこの上限規定なし。'},
- {id:'s10',name:'セチリジン塩酸塩DS1.25%「タカタ」',generic:'セチリジン塩酸塩',form:'散剤・DS',strengths:[12.5],unit:'g',split:'free',yj:['4490020R1035'],
+ {id:'s10',name:'セチリジン塩酸塩DS1.25%',maker:'タカタ',generic:'セチリジン塩酸塩',form:'散剤・DS',strengths:[12.5],unit:'g',split:'free',yj:['4490020R1035'],
   rules:[R_({label:'小児',ageFrom:2,ageTo:7,kind:'mg',min:2.5,max:2.5,times:2,note:'DS0.2g。朝食後・就寝前'}),R_({label:'小児',ageFrom:7,ageTo:15,kind:'mg',min:5,max:5,times:2,note:'DS0.4g。朝食後・就寝前'}),
          R_({label:'成人',ageFrom:15,kind:'mg',min:10,max:10,times:1,maxDay:20,note:'就寝前。最高1日20mg'})],memo:SRC+'1g中セチリジン塩酸塩12.5mg。用時溶解。重度の腎機能障害（CLcr10mL/min未満）は禁忌。成人の腎機能別：CLcr30〜49は5mg1日1回、10〜29は5mg2日に1回。腎障害のある小児は腎クリアランスと体重を考慮して個別に調整。'},
  {id:'s11',name:'ゾフルーザ（錠・顆粒）',generic:'バロキサビル マルボキシル',form:'錠剤',noAlt:true,
@@ -239,16 +239,16 @@ const DEFAULTS=[
          R_({fold:true,label:'予防',ageFrom:12,wTo:80,kind:'mg',min:40,max:40,times:1,days:1,note:'単回'}),
          R_({fold:true,label:'予防',ageFrom:12,wFrom:80,kind:'mg',min:80,max:80,times:1,days:1,note:'単回'})],
   memo:SRC+'顆粒1包0.5g＝10mg。20mg以上を投与する際は10mg錠を使用しない（10mg錠と20mg錠・顆粒は生物学的同等性が示されていない）。予防は20kg未満の小児の用量記載なし。'},
- {id:'s13',name:'フェキソフェナジン塩酸塩DS5%「トーワ」',generic:'フェキソフェナジン塩酸塩',form:'散剤・DS',strengths:[50],unit:'g',split:'free',yj:['4490023R2035'],
+ {id:'s13',name:'フェキソフェナジン塩酸塩DS5%',maker:'トーワ',generic:'フェキソフェナジン塩酸塩',form:'散剤・DS',strengths:[50],unit:'g',split:'free',yj:['4490023R2035'],
   rules:[R_({label:'小児',ageFrom:0.5,ageTo:2,kind:'mg',min:15,max:15,times:2,note:'DS0.3g'}),R_({label:'小児',ageFrom:2,ageTo:12,kind:'mg',min:30,max:30,times:2,note:'DS0.6g'}),R_({label:'12歳以上・成人',ageFrom:12,kind:'mg',min:60,max:60,times:2,note:'DS1.2g'})],
   memo:SRC+'1g中フェキソフェナジン塩酸塩50mg。用時懸濁（懸濁後は速やかに使用）。症状により適宜増減。6ヵ月未満の乳児は臨床試験なし。アスパルテーム（フェニルアラニン）含有。'},
- {id:'s14',name:'プランルカストDS10%「日医工」',generic:'プランルカスト水和物',form:'散剤・DS',strengths:[100],unit:'g',split:'free',yj:['4490017R1173'],
+ {id:'s14',name:'プランルカストDS10%',maker:'日医工',generic:'プランルカスト水和物',form:'散剤・DS',strengths:[100],unit:'g',split:'free',yj:['4490017R1173'],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:7,max:7,times:2,maxDayKg:10,maxDay:450,note:'朝食後・夕食後。年齢・症状により適宜増減、1日最高10mg/kg'})],
   memo:SRC+'成人の通常量450mg/日（DS 4.5g/日）を超えない。用時懸濁。'},
  {id:'s15',name:'メラトベル顆粒小児用0.2%',generic:'メラトニン',form:'散剤・DS',strengths:[2],unit:'g',split:'free',yj:['1190028D1026'],
   rules:[R_({label:'小児',ageTo:16,kind:'mg',min:1,max:4,times:1,maxDay:4,note:'通常1日1回1mg 就寝直前。1日1回4mgを超えない'})],
   memo:SRC+'1g中メラトニン2mg。増量は1週間以上あけて。就寝直前に服用（服用後に途中で起きて作業等をする可能性があるときは服用させない）。食事と同時・食直後は避ける。フルボキサミン併用禁忌。6歳未満の臨床試験なし（国内試験は6〜15歳）。添付文書は「小児」のみで上限年齢なし。本ツールでは16歳未満で登録（国内試験の年齢に合わせる・ユーザー判断）。'},
- {id:'s16',name:'モンテルカスト（細粒・チュアブル・錠）',generic:'モンテルカストナトリウム',form:'錠剤',
+ {id:'s16',name:'モンテルカスト（細粒・チュアブル・錠）',maker:'細粒 タカタ／チュアブル・錠 JG',generic:'モンテルカストナトリウム',form:'錠剤',
   specs:[S_({label:'細粒4mg',mg:4,unit:'包',split:'free',yj:'4490026C1129'}),S_({label:'チュアブル錠5mg',mg:5,unit:'錠',split:'none',yj:'4490026F1095'}),S_({label:'錠5mg',mg:5,unit:'錠',split:'none',yj:'4490026F3314'}),S_({label:'錠10mg',mg:10,unit:'錠',split:'none',yj:'4490026F2334'})],
   rules:[R_({label:'小児',ageFrom:1,ageTo:6,kind:'mg',min:4,max:4,times:1,only:['細粒4mg'],note:'就寝前。用量調節せず全量を服用'}),
          R_({label:'小児',ageFrom:6,ageTo:15,kind:'mg',min:5,max:5,times:1,only:['チュアブル錠5mg'],note:'就寝前'}),
@@ -263,12 +263,12 @@ const DEFAULTS=[
          R_({label:'小児',ageFrom:7,ageTo:15,kind:'mg',basis:'day',min:400,max:1000,times:3,note:'1日3〜4回に分割（シロップ添付文書の年齢別量）'}),
          R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:750,max:2000,times:3,note:'1日3〜4回に分割'})],adult:2000,
   memo:SRC+'小児の年齢別1日量はシロップの添付文書の表より（表の「～1歳」は2歳未満として登録）。散の添付文書には小児量の記載なし。トロンビン投与中は禁忌。'},
- {id:'s20',name:'カルボシステイン「タカタ」（DS50%・シロップ5%）',alias:'ムコダイン',generic:'L-カルボシステイン',form:'散剤・DS',
+ {id:'s20',name:'カルボシステイン（DS50%・シロップ5%）',maker:'タカタ',alias:'ムコダイン',generic:'L-カルボシステイン',form:'散剤・DS',
   specs:[S_({label:'DS50%',mg:500,unit:'g',yj:'2233002R2037'}),S_({label:'シロップ5%',mg:50,unit:'mL',yj:'2233002Q1108'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:10,times:3,note:'DS：1回10mg/kg（0.02g/kg）を1日3回。シロップ：1日30mg/kgを3回に分割（＝1回10mg/kg）'}),
          R_({label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:500,max:500,times:3,only:['DS50%'],note:'DSのみ。1回500mg（本剤1.0g）を1日3回。シロップは幼・小児用で成人用量なし'})],
   memo:SRC+'DS50%：1g中L-カルボシステイン500mg。用時懸濁。年齢、症状により適宜増減。小児の適応に滲出性中耳炎の排液を含む（成人にはなし）。アスパルテーム（フェニルアラニン）含有。\nシロップ5%：1mL中50mg。幼・小児用（成人用量なし）。体重kgあたり1日30mgを3回に分割。年齢、体重、症状により適宜増減。（1回0.2mL/kgは計算値で、添付文書にmL換算の記載はない）'},
- {id:'s21',name:'アシクロビルDS80%「サワイ」',generic:'アシクロビル',form:'散剤・DS',
+ {id:'s21',name:'アシクロビルDS80%',maker:'サワイ',generic:'アシクロビル',form:'散剤・DS',
   specs:[S_({label:'DS80%',mg:800,unit:'g',yj:'6250002R1048'})],
   rules:[R_({ind:'単純疱疹',label:'小児',ageTo:15,kind:'mgkg',min:20,max:20,times:4,maxDose:200,days:5,note:'1回最高200mg。5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
          R_({ind:'帯状疱疹',label:'小児',ageTo:15,kind:'mgkg',min:20,max:20,times:4,maxDose:800,days:7,note:'1回最高800mg。皮疹出現後5日以内に開始。7日間で改善なければ他剤へ'}),
@@ -279,7 +279,7 @@ const DEFAULTS=[
          R_({ind:'帯状疱疹',label:'成人',ageFrom:15,kind:'mg',min:800,max:800,times:5,days:7,note:'皮疹出現後5日以内に開始。腎機能に応じて投与間隔を調節'}),
          R_({ind:'造血幹細胞移植時の発症抑制',fold:true,label:'成人',ageFrom:15,kind:'mg',min:200,max:200,times:5,note:'移植7日前から移植後35日まで'})],
   memo:SRC+'1g＝800mg。用時懸濁。日数は「改善なければ切替」の目安日数で登録。腎機能障害時は投与間隔を調節（小児の目安は未確立）。'},
- {id:'s22',name:'バラシクロビル顆粒50%「トーワ」',generic:'バラシクロビル塩酸塩',form:'散剤・DS',
+ {id:'s22',name:'バラシクロビル顆粒50%',maker:'トーワ',generic:'バラシクロビル塩酸塩',form:'散剤・DS',
   specs:[S_({label:'顆粒50%',mg:500,unit:'g',yj:'6250019D1046'})],
   rules:[R_({ind:'単純疱疹',label:'小児',ageTo:15,wTo:10,kind:'mgkg',min:25,max:25,times:3,maxDose:500,days:5,note:'1回最高500mg。5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
          R_({ind:'単純疱疹',label:'小児',ageTo:15,wFrom:10,kind:'mgkg',min:25,max:25,times:2,maxDose:500,days:5,note:'1回最高500mg。5日間で改善なければ他剤へ（初発型性器ヘルペスは10日まで）'}),
@@ -306,17 +306,17 @@ const DEFAULTS=[
   specs:[S_({label:'細粒10%',mg:100,unit:'g',yj:'6132013C1031'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:9,max:18,times:3,note:'mgは力価。年齢及び症状に応じて適宜増減'})],
   memo:SRC+'小児用製剤（成人用量なし）。1g中100mg（力価）。鉄剤は吸収を約1/10に阻害（併用は避けるのが望ましく、やむを得ない場合は本剤投与後3時間以上あける）。Al・Mg含有制酸剤は本剤投与後2時間以上あける。粉ミルク等の鉄添加製品で便が赤色調、尿が赤色調になることがある。高度の腎障害は減量・間隔をあける。'},
- {id:'s25',name:'アセトアミノフェンDS40%「三和」',generic:'アセトアミノフェン',form:'散剤・DS',
+ {id:'s25',name:'アセトアミノフェンDS40%',maker:'三和',generic:'アセトアミノフェン',form:'散剤・DS',
   specs:[S_({label:'DS40%',mg:400,unit:'g',yj:'1141007R2031'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'dose',min:10,max:15,maxDose:500,maxDay:1500,maxDayKg:60,note:'投与間隔4〜6時間以上。1回最大500mg・1日最大1500mg'}),
          R_({ind:'鎮痛',label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:300,max:1000,maxDay:4000,note:'投与間隔4〜6時間以上。1日総量4000mgまで'}),
          R_({ind:'急性上気道炎',label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:300,max:500,maxDay:1500,note:'頓用。原則1日2回まで、1日最大1500mg'})],adult:4000,
   memo:SRC+'1g中400mg。用時懸濁。アスピリン喘息（既往含む）は1回300mg以下。空腹時の投与は避けることが望ましい。他のアセトアミノフェン含有製剤（市販薬を含む）との併用を避ける。'},
- {id:'s26',name:'アンブロキソール塩酸塩 小児用「タカタ」（DS1.5%・シロップ0.3%）',generic:'アンブロキソール塩酸塩',form:'散剤・DS',
+ {id:'s26',name:'アンブロキソール塩酸塩 小児用（DS1.5%・シロップ0.3%）',maker:'タカタ',generic:'アンブロキソール塩酸塩',form:'散剤・DS',
   specs:[S_({label:'DS1.5%',mg:15,unit:'g',yj:'2239001R1129'}),S_({label:'シロップ0.3%',mg:3,unit:'mL',yj:'2239001Q1204'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:0.9,max:0.9,times:3,note:'1日0.9mg/kg（DS 0.06g/kg・シロップ 0.3mL/kg）を分3。年齢・症状により適宜増減'})],
   memo:SRC+'幼・小児用（成人用量なし）。DS1.5%は1g中15mg（用時溶解、アスパルテーム含有）、シロップ0.3%は1mL中3mg。急性気管支炎・気管支喘息の去痰。'},
- {id:'s27',name:'レボセチリジン塩酸塩シロップ0.05%「ニプロ」',alias:'ザイザル',generic:'レボセチリジン塩酸塩',form:'水剤・シロップ',
+ {id:'s27',name:'レボセチリジン塩酸塩シロップ0.05%',maker:'ニプロ',alias:'ザイザル',generic:'レボセチリジン塩酸塩',form:'水剤・シロップ',
   specs:[S_({label:'シロップ0.05%',mg:0.5,unit:'mL',yj:'4490028Q1079'})],
   rules:[R_({label:'小児',ageFrom:0.5,ageTo:1,kind:'mg',min:1.25,max:1.25,times:1,note:'2.5mL'}),
          R_({label:'小児',ageFrom:1,ageTo:7,kind:'mg',min:1.25,max:1.25,times:2,note:'2.5mL。朝食後及び就寝前'}),
@@ -334,13 +334,13 @@ const DEFAULTS=[
          R_({label:'小児',ageFrom:1,ageTo:6,kind:'unit',basis:'day',min:3,max:10,times:3,note:'1日3〜4回に分割（1〜5歳）'}),
          R_({label:'小児',ageFrom:6,ageTo:16,kind:'unit',basis:'day',min:10,max:15,times:3,note:'1日3〜4回に分割（6〜15歳）'})],
   memo:SRC+'mgは鉄として（1mL中 溶性ピロリン酸第二鉄50mg＝鉄6mg）。用量はシロップのmLで規定。鉄欠乏状態にない患者は禁忌。'},
- {id:'s30',name:'バルプロ酸Naシロップ5%「フジナガ」',alias:'デパケン',generic:'バルプロ酸ナトリウム',form:'水剤・シロップ',
+ {id:'s30',name:'バルプロ酸Naシロップ5%',maker:'フジナガ',alias:'デパケン',generic:'バルプロ酸ナトリウム',form:'水剤・シロップ',
   specs:[S_({label:'シロップ5%',mg:50,unit:'mL',yj:'1139004Q1127'})],
   rules:[R_({ind:'てんかん',kind:'mg',basis:'day',min:400,max:1200,times:2,note:'1日2〜3回に分割。年齢・症状に応じ適宜増減'}),
          R_({ind:'躁病・躁うつ病の躁状態',fold:true,kind:'mg',basis:'day',min:400,max:1200,times:2,note:'1日2〜3回に分割'}),
          R_({ind:'片頭痛発作の発症抑制',fold:true,kind:'mg',basis:'day',min:400,max:800,times:2,maxDay:1000,note:'1日2〜3回に分割。1日1000mg（20mL）を超えない。小児の臨床試験なし。妊婦は禁忌'})],
   memo:SRC+'1mL中50mg。用量は年齢別の記載なし（年齢・症状に応じ適宜増減）。躁状態への3週間以上の使用はエビデンスなし。片頭痛は小児の臨床試験なし。重篤な肝障害・カルバペネム系併用・尿素サイクル異常症は禁忌。'},
- {id:'s31',name:'アトモキセチン内用液0.4%「トーワ」',alias:'ストラテラ',generic:'アトモキセチン塩酸塩',form:'水剤・シロップ',
+ {id:'s31',name:'アトモキセチン内用液0.4%',maker:'トーワ',alias:'ストラテラ',generic:'アトモキセチン塩酸塩',form:'水剤・シロップ',
   specs:[S_({label:'内用液0.4%',mg:4,unit:'mL',yj:'1179050S1030'})],
   rules:[R_({ind:'開始',label:'18歳未満',ageFrom:6,ageTo:18,kind:'mgkg',basis:'day',min:0.5,max:0.5,times:2,maxDay:120,maxDayKg:1.8,note:'1日0.5mg/kgより開始。1日2回'}),
          R_({ind:'増量',label:'18歳未満',ageFrom:6,ageTo:18,kind:'mgkg',basis:'day',min:0.8,max:1.2,times:2,maxDay:120,maxDayKg:1.8,note:'0.8mg/kg→1.2mg/kgへ。増量は1週間以上の間隔をあける'}),
@@ -355,7 +355,7 @@ const DEFAULTS=[
          R_({label:'6歳以上の小児',ageFrom:6,ageTo:15,kind:'mg',basis:'dose',min:25,max:25,times:1,note:'DS0.5g。1日1回就寝前ないし1日2回（朝・就寝前）'}),
          R_({label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:50,max:50,times:1,note:'DS1g。1日1回就寝前ないし1日2回（朝・就寝前）'})],
   memo:SRC+'成分量はμg（1g中プロカテロール塩酸塩水和物50μg）。この薬は数値をμgで登録しているので、編集画面の「mg」の欄はμgとして読み替える。用時溶解、溶解後はできるだけ速やかに使用。年齢、症状により適宜増減。6歳未満の体重別1回量の目安（添付文書7項）：4kg 0.1g・10kg 0.25g・20kg 0.5g。気管支喘息の長期管理は吸入ステロイド等が基本。成人と小児の境目は添付文書に記載がないため15歳としている。'},
-].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:30,...d}));
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:31,...d}));
 const REMOVED=['s3','s12','s17','s18','s5']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ。s5: カルボシステインシロップをs20に統合 // 統合して無くなったサンプル
 
 const $=s=>document.querySelector(s);
@@ -519,10 +519,10 @@ const coll=new Intl.Collator('ja');
 const aiu=(a,b)=>coll.compare(kata(String(a.name).normalize('NFKC')),kata(String(b.name).normalize('NFKC')));
 function renderList(){
   const q=key($('#q').value);
-  const sc=d=>{const n=key(d.name),g=key(d.generic),al=key(d.alias);
+  const sc=d=>{const n=key(d.name),g=key(d.generic),al=key(d.alias)+key(d.maker);
     if(!q)return 1;if(n.startsWith(q))return 4;if(g.startsWith(q)||al.startsWith(q))return 3;if(n.includes(q)||g.includes(q)||al.includes(q))return 2;if(n&&q.includes(n))return 1;return 0};
   const ds=drugs.map(d=>({d,v:sc(d)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||aiu(a.d,b.d)).map(x=>x.d); // 前方一致を上に、同順位はあいうえお順
-  $('#list').innerHTML=ds.length?ds.map(d=>`<button class="item" data-id="${esc(d.id)}" aria-current="${picks.includes(d.id)}">${picks.includes(d.id)?'<span class="chk">✓</span>':''}${esc(d.name)}${d.verified?'':'<span class="tag w">要確認</span>'}<small>${esc(d.generic||'')}${d.alias?'（'+esc(d.alias)+'）':''} ・ ${esc(d.form)}</small></button>`).join(''):'<p class="empty">該当なし</p>';
+  $('#list').innerHTML=ds.length?ds.map(d=>`<button class="item" data-id="${esc(d.id)}" aria-current="${picks.includes(d.id)}">${picks.includes(d.id)?'<span class="chk">✓</span>':''}${esc(d.name)}${d.verified?'':'<span class="tag w">要確認</span>'}<small>${esc(d.generic||'')}${d.alias?'（'+esc(d.alias)+'）':''} ・ ${esc(d.form)}${d.maker?' ・ '+esc(d.maker):''}</small></button>`).join(''):'<p class="empty">該当なし</p>';
 }
 function pi(d){const L=[];
   if(/^https?:\/\//.test(d.piUrl||''))L.push([d.piUrl,'添付文書']);
@@ -582,7 +582,7 @@ function summary(a,w){
 function drugHtml(d,a,w){
   let h=`<article class="dcard" id="d-${esc(d.id)}" data-did="${esc(d.id)}"><div class="dhead"><h2>${esc(d.name)}${d.verified?'<span class="tag">確認済</span>':'<span class="tag w">要確認</span>'}</h2>
    <button class="btn ghost" data-unpick="${esc(d.id)}" aria-label="${esc(d.name)}を外す">外す</button></div>
-   <div class="meta">${esc(d.generic||'')} ・ ${esc(d.form)}${d.specs.length?` ・ ${SU(d)}`:''}</div>`+pi(d);
+   <div class="meta">${esc(d.generic||'')} ・ ${esc(d.form)}${d.maker?' ・ '+esc(d.maker):''}${d.specs.length?` ・ ${SU(d)}`:''}</div>`+pi(d);
   if(d.contraAge&&a!=null&&a<d.contraAge-1e-9)h+=`<div class="alert" style="font-weight:700">禁忌：${esc(d.contraText||ageTxt(d.contraAge)+'未満には投与しない')}</div>`;
   if(!d.verified)h+=`<div class="alert" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${d.updated?'確認後にデータが更新されました。もう一度照合してください。':'未確認のデータです。添付文書と照合してください。'}</span><button class="btn ghost" data-verify="${esc(d.id)}" style="padding:6px 12px;min-height:36px">確認済にする</button></div>`;
   const {rs,hits,sel}=hitsOf(d,a,w);
@@ -655,7 +655,7 @@ function renderMaster(){
    (ds.length?ds.map(d=>`<article class="vcard${d.verified?' done':''}">
      <div class="dhead"><h3 style="margin:0;font-size:17px">${esc(d.name)}${d.verified?'<span class="tag">確認済</span>':d.updated?'<span class="tag w">更新・要再確認</span>':'<span class="tag w">要確認</span>'}</h3>
        <button class="btn ${d.verified?'ghost':''}" data-verify="${esc(d.id)}" style="flex:none;padding:6px 12px;min-height:40px">${d.verified?'確認を外す':'✓ 確認済にする'}</button></div>
-     <div class="hint" style="margin:2px 0 6px">${esc(d.generic||'')}${d.alias?'（'+esc(d.alias)+'）':''} ・ ${esc(d.form)}</div>
+     <div class="hint" style="margin:2px 0 6px">${esc(d.generic||'')}${d.alias?'（'+esc(d.alias)+'）':''} ・ ${esc(d.form)}${d.maker?' ・ '+esc(d.maker):''}</div>
      ${pi(d).replace('margin:0 0 14px','margin:0 0 8px')}
      <ul class="vlist"><li><b>規格</b>　${d.specs.length?U(d,d.specs.map(specTxt).join('<br>')):'未登録'}</li>
        ${U(d,d.rules.map(R=>`<li>${ruleTxt(d,R)}</li>`).join(''))||'<li>用量ルール未登録</li>'}
@@ -695,6 +695,7 @@ function openEditor(id){
     <label>薬剤名 *<input name="name" required value="${esc(d.name)}"></label>
     <label>一般名<input name="generic" value="${esc(d.generic)}"></label>
     <label>別名（先発品名など・検索用）<input name="alias" value="${esc(d.alias||'')}" placeholder="例: ムコダイン"></label>
+    <label>メーカー（任意）<input name="maker" value="${esc(d.maker||'')}" placeholder="例: タカタ"></label>
     <label>剤形<select name="form">${opt(FORMS,d.form)}</select></label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="noAlt" style="min-height:auto;width:22px;height:22px"${d.noAlt?' checked':''}>別規格の組み合わせを表示しない</label>
     <label>添付文書URL（任意）<input name="piUrl" type="url" value="${esc(d.piUrl||'')}"></label>
@@ -737,7 +738,7 @@ function submitEditor(e){
       maxDose:v(el,'rxd'),maxDay:v(el,'rxy'),maxDayKg:v(el,'rxk'),note:el.querySelector('.rm').value.trim(),
       only:el.querySelector('.ro').value.split(/[,、，]/).map(t=>t.trim()).filter(Boolean),fold:el.querySelector('.rf').checked}));
   }
-  const d=norm({id:editing||'d'+Date.now(),name:g('name').trim(),generic:g('generic').trim(),alias:g('alias').trim(),form:g('form'),
+  const d=norm({id:editing||'d'+Date.now(),name:g('name').trim(),generic:g('generic').trim(),alias:g('alias').trim(),maker:g('maker').trim(),cu:(drugs.find(x=>x.id===editing)||{}).cu,form:g('form'),
    specs,noAlt:f.elements.noAlt.checked,
    piUrl:g('piUrl').trim(),rules,rev:99,adult:num(g('adult')),contraAge:(()=>{const t=g('contraAge').normalize('NFKC').trim().match(/^(\d+)(?:\.(\d{1,2}))?$/);return t?(+t[1])+(+(t[2]||0))/12:null})(),contraText:g('contraText').trim(),memo:g('memo').trim(),verified:f.elements.verified.checked});
   const i=drugs.findIndex(x=>x.id===d.id);if(i>=0)drugs[i]=d;else drugs.push(d);
