@@ -756,7 +756,17 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.04.4';$('#ver').textContent='v'+VER;
+const VER='2026.12.04.5';$('#ver').textContent='v'+VER;
+// 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
+async function checkUpdate(){
+  if(location.protocol==='file:')return;
+  try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER||$('#upd'))return;
+    const b=document.createElement('button');b.id='upd';b.className='btn';b.textContent=`新しい版（v${m[1]}）があります。タップで更新`;
+    b.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap';
+    b.onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));document.body.appendChild(b)}catch(e){}
+}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 $('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();picks=[];savePicks();renderAll();$('#age').focus()};
 document.addEventListener('input',e=>{if(e.target.id==='q')renderList()}); // #qは差し替えることがあるので委任で受ける
 $('#tab-calc').onclick=()=>switchTab('calc');$('#tab-master').onclick=()=>switchTab('master');
