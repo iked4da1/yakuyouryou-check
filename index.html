@@ -605,13 +605,7 @@ function drugHtml(d,a,w){
   else{const need=[...new Set(rs.flatMap(x=>x.m.need))];
     h+=sel&&rs.some(x=>x.m.ok&&x.R.ind)?`<div class="alert">「${esc(sel)}」はこの年齢・体重に該当する用量がありません</div>`:need.length&&!rs.some(x=>x.m.out&&!x.m.need.length)?`<div class="note">${need.join('と')}を入れてください</div>`
       :'<div class="alert">この年齢・体重に該当する用量がありません（添付文書に記載のない年齢・体重の可能性）</div>'}
-  if(hits.length&&d.specs.length&&w){
-    h+=`<div class="sec"><h3>処方量チェック</h3><div class="rx">
-      ${hits.length>1?`<select class="rxR">${hits.map(x=>`<option value="${x.i}">${esc([x.R.ind,x.R.label,condTxt(x.R)].filter(Boolean).join(' '))}</option>`).join('')}</select>`:`<input type="hidden" class="rxR" value="${hits[0].i}">`}
-      ${d.specs.length>1?`<select class="rxS">${d.specs.map((p,i)=>`<option value="${i}">${esc(sn(p))}</option>`).join('')}</select>`:''}
-      <select class="rxB"><option value="dose">1回</option><option value="day">1日</option></select>
-      <input class="rxA" type="text" inputmode="decimal" placeholder="量" style="width:7em"><span class="rxU">${esc(d.specs[0].unit)}</span></div><div class="rxOut"></div></div>`;
-  }
+  // 処方量チェック欄はユーザーの希望で非表示（rxCheck関数は残してある）
   if(d.rules.length>1)h+=`<details class="sec"${hits.length?'':' open'}><summary><b>用量ルール一覧</b></summary><table class="stack"><thead><tr><th>区分</th><th>条件</th><th>用量</th><th>回/日</th><th>日数</th></tr></thead><tbody>${rs.map(x=>`<tr class="${x.m.ok?'hit':''}"><td>${esc([x.R.ind,x.R.label].filter(Boolean).join(' '))}</td><td>${esc(condTxt(x.R))}</td><td>${kindTxt(d,x.R)}</td><td class="n">${x.R.times??'–'}</td><td class="n">${x.R.days??'–'}</td></tr>`).join('')}</tbody></table></details>`;
   h+=formula(d,a,!hits.length);
   if(d.memo)h+=`<details class="sec"><summary><b>メモ</b></summary><p style="margin:0;white-space:pre-wrap">${esc(d.memo)}</p></details>`;
@@ -767,7 +761,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.04.8';$('#ver').textContent='v'+VER;
+const VER='2026.12.04.9';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
