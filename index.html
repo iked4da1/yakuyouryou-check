@@ -140,8 +140,8 @@ main.band{padding-top:14px}
       </div>
     </div>
     <div class="pt">
-      <label><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">年齢<span id="ageLab">（歳.ヶ月）</span></span><input id="age" type="text" inputmode="decimal" autocomplete="off" placeholder="3.6 / 生年月日 8.9.12"></label>
-      <label>体重(kg)<input id="wt" type="text" inputmode="decimal" autocomplete="off" placeholder="例 14.2"></label>
+      <label><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">年齢<span id="ageLab">（歳.ヶ月）</span></span><input id="age" type="text" inputmode="decimal" name="pd-a" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" placeholder="3.6 / 令和8.9.12"></label>
+      <label>体重(kg)<input id="wt" name="pd-w" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" placeholder="例 14.2"></label>
       <button type="button" id="clr" class="btn" style="background:var(--bandInk);color:var(--band)">クリア</button>
     </div>
   </div>
@@ -151,7 +151,7 @@ main.band{padding-top:14px}
 <div class="wrap">
   <section id="v-calc" class="grid">
     <div>
-      <input id="q" type="search" placeholder="薬剤名・一般名で検索" style="width:100%">
+      <input id="q" name="pd-q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="薬剤名・一般名で検索" style="width:100%">
       <div class="list" id="list"></div>
     </div>
     <div class="res" id="res"></div>
@@ -756,7 +756,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.04.3';$('#ver').textContent='v'+VER;
+const VER='2026.12.04.4';$('#ver').textContent='v'+VER;
 $('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();picks=[];savePicks();renderAll();$('#age').focus()};
 document.addEventListener('input',e=>{if(e.target.id==='q')renderList()}); // #qは差し替えることがあるので委任で受ける
 $('#tab-calc').onclick=()=>switchTab('calc');$('#tab-master').onclick=()=>switchTab('master');
