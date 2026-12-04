@@ -105,6 +105,11 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .foot{font-size:13px;color:var(--sub);border-top:1px solid var(--line);margin-top:24px;padding-top:12px}
 textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-size:13px}
 [hidden]{display:none!important}
+/* 剤形の色分け */
+.fx{display:block;border-left:4px solid var(--fc);background:color-mix(in srgb,var(--fc) 14%,transparent);border-radius:4px;padding:1px 6px;margin:2px 0}
+.f-pw{--fc:light-dark(#d9822b,#f0a45a)}.f-lq{--fc:light-dark(#2b7bd9,#6fb0ff)}.f-tb{--fc:light-dark(#2f9e5a,#5fd08a)}.f-tp{--fc:light-dark(#8a4fd1,#b98cff)}.f-sp{--fc:light-dark(#d14f8a,#ff8cbd)}.f-ot{--fc:light-dark(#888,#aaa)}
+.legend{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:8px;vertical-align:middle;font-size:11px;font-weight:500}
+.legend .fx{display:inline-block;margin:0;padding:0 5px}
 
 /* コンパクトなヘッダー */
 .top{padding:10px max(3vw,12px) 12px}
@@ -383,7 +388,6 @@ function norm(d){
   }
   delete x.w;delete x.brackets;
   x.rules=x.rules.map(R_);
-  if(x.id==='s4'&&x.name==='ツロブテロールテープ')x.name='ツロブテロールテープ「久光」';
   return x;
 }
 // 未編集・未確認のサンプルは最新版に更新（編集したものは rev:99 になり対象外）
@@ -458,9 +462,9 @@ function amt(d,lo,hi,title,R){
     if(!ok.length)lines.push(warn('割り切れる規格がありません'));
     [...new Set(ok.map(o=>o.p.unit))].forEach(u=>{
       const g=ok.filter(o=>o.p.unit===u).sort((a,b)=>a.c-b.c),alt=d.noAlt?[]:g.slice(1).filter(o=>o.c<=2);
-      lines.push(`<b>${cf(g[0].p,g[0].c)}</b>${alt.length?'（または '+alt.map(o=>cf(o.p,o.c)).join('・')+'）':''}`)});
-  }else lines=ss.map(p=>`${esc(sn(p))}: ${rng(lo/p.mg,hi/p.mg,ud(p.unit))}${esc(p.unit)} ${nice(p,lo/p.mg,hi/p.mg)}`);
-  return fig(rng(lo,hi,2,'mg'),lines.join('<br>'));
+      lines.push(fx(g[0].p,`<b>${cf(g[0].p,g[0].c)}</b>${alt.length?'（または '+alt.map(o=>cf(o.p,o.c)).join('・')+'）':''}`))});
+  }else lines=ss.map(p=>fx(p,`${esc(sn(p))}: ${rng(lo/p.mg,hi/p.mg,ud(p.unit))}${esc(p.unit)} ${nice(p,lo/p.mg,hi/p.mg)}`));
+  return fig(rng(lo,hi,2,'mg'),lines.join(''));
 }
 
 /* ---------- ルールの判定と計算 ---------- */
@@ -547,16 +551,20 @@ const savePicks=()=>save(PICK,picks);
 // 表用の短い製剤量テキスト
 const rt=(a,b,d)=>Math.abs(a-b)<1e-9?r(a,d):r(a,d)+'〜'+r(b,d);
 // まとめ表の量。錠・枚・個・包は分割ルールに合う量だけ出す
+// 剤形ごとの色分け（規格の単位から判定）：粉（g・包）/ 水（mL）/ 錠 / テープ（枚）/ 坐剤（個）
+const FT={g:['pw','散・DS'],包:['pw','散・DS'],mL:['lq','シロップ'],錠:['tb','錠'],枚:['tp','テープ'],個:['sp','坐剤']};
+const ftc=p=>(FT[p.unit]||['ot'])[0];
+const fx=(p,h)=>`<span class="fx f-${ftc(p)}">${h}</span>`;
 function qtxt(d,lo,hi,R){
   const ss=usable(d,hi,R);if(!ss.length)return `${rt(lo,hi,1)}mg`;
   const one=ss.length===1,ex=Math.abs(lo-hi)<1e-9;
   let it=ss.map(p=>{const a=lo/p.mg,b=hi/p.mg,nm=one?'':sn(p)+' ';
-    if(!cut(p))return {u:p.unit,c:a,t:`${nm}${rt(a,b,ud(p.unit))}${p.unit}`};
-    const c=cands(p,a,b);return c.length?{u:p.unit,c:c[0],t:`${nm}${c.slice(0,3).map(fmtC).join('・')}${p.unit}`}:null}).filter(Boolean);
+    if(!cut(p))return {u:p.unit,c:a,t:fx(p,esc(`${nm}${rt(a,b,ud(p.unit))}${p.unit}`))};
+    const c=cands(p,a,b);return c.length?{u:p.unit,c:c[0],t:fx(p,esc(`${nm}${c.slice(0,3).map(fmtC).join('・')}${p.unit}`))}:null}).filter(Boolean);
   if(!it.length)return `${rt(lo,hi,1)}mg（分割ルールに合う規格なし）`;
   if(!ex&&it.some(x=>x.c<=3+1e-9))it=it.filter(x=>x.c<=3+1e-9); // 何個も使う規格は省く
   if(ex&&it.length>1)it=[...new Set(it.map(x=>x.u))].flatMap(u=>{const g=it.filter(x=>x.u===u).sort((x,y)=>x.c-y.c);return [g[0],...(d.noAlt?[]:g.slice(1).filter(x=>x.c<=2+1e-9))]});
-  return it.map(x=>x.t).join(' / ')}
+  return it.map(x=>x.t).join('')}
 let ind=load('pedDose.ind.v1',{});
 const inds=d=>[...new Set(d.rules.map(R=>R.ind).filter(Boolean))];
 function hitsOf(d,a,w){const rs=d.rules.map((R,i)=>({R,i,m:match(R,a,w)}));const L=inds(d),v=ind[d.id],okInd=rs.filter(x=>x.m.ok&&x.R.ind).map(x=>x.R.ind);
@@ -577,10 +585,10 @@ function summary(a,w){
       rows.push(`<tr><td><a href="#d-${esc(d.id)}">${esc(d.name)}</a></td><td colspan="3">${need.length?esc(need.join('と'))+'を入力':'<span style="color:var(--warn)">該当する用量なし</span>'}</td></tr>`);return}
     (hits.some(x=>!x.R.fold)?hits.filter(x=>!x.R.fold):hits).forEach(x=>{const c=calc(d,x.R,w);
       rows.push(`<tr><td><a href="#d-${esc(d.id)}">${esc(d.name)}</a>${x.R.ind||x.R.label?`<div class="s hint">${esc([x.R.ind,x.R.label].filter(Boolean).join(' '))}</div>`:''}</td>
-        <td>${c.dose?U(d,esc(qtxt(d,c.dose[0],c.dose[1],x.R))):'–'}</td>
-        <td>${c.day?U(d,esc(qtxt(d,c.day[0],c.day[1],x.R)))+(x.R.times?`<div class="s hint">分${x.R.times}</div>`:freqTxt(x.R)?`<div class="s hint">${esc(freqTxt(x.R))}</div>`:''):freqTxt(x.R)?`<span class="hint">${esc(freqTxt(x.R))}</span>`:'–'}</td>
+        <td>${c.dose?U(d,qtxt(d,c.dose[0],c.dose[1],x.R)):'–'}</td>
+        <td>${c.day?U(d,qtxt(d,c.day[0],c.day[1],x.R))+(x.R.times?`<div class="s hint">分${x.R.times}</div>`:freqTxt(x.R)?`<div class="s hint">${esc(freqTxt(x.R))}</div>`:''):freqTxt(x.R)?`<span class="hint">${esc(freqTxt(x.R))}</span>`:'–'}</td>
         <td class="n">${x.R.days?x.R.days+'日':'–'}</td></tr>`)})});
-  return `<div class="sec" style="border-top:0;padding-top:0"><h3>まとめ（${picks.length}剤）</h3><table class="stack"><thead><tr><th>薬剤</th><th>1回量</th><th>1日量</th><th>日数</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  return `<div class="sec" style="border-top:0;padding-top:0"><h3>まとめ（${picks.length}剤）<span class="legend">${[['pw','散・DS'],['lq','シロップ'],['tb','錠'],['tp','テープ'],['sp','坐剤']].map(([k,t])=>`<span class="fx f-${k}">${t}</span>`).join('')}</span></h3><table class="stack"><thead><tr><th>薬剤</th><th>1回量</th><th>1日量</th><th>日数</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 function drugHtml(d,a,w){
   let h=`<article class="dcard" id="d-${esc(d.id)}" data-did="${esc(d.id)}"><div class="dhead"><h2>${esc(d.name)}${d.verified?'<span class="tag">確認済</span>':'<span class="tag w">要確認</span>'}</h2>
@@ -759,14 +767,14 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.04.6';$('#ver').textContent='v'+VER;
+const VER='2026.12.04.8';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
   try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text();
     const m=t.match(/const VER='([^']+)'/);if(!m||m[1]===VER||$('#upd'))return;
-    const b=document.createElement('button');b.id='upd';b.className='btn';b.textContent=`新しい版（v${m[1]}）があります。タップで更新`;
-    b.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap';
+    const b=document.createElement('button');b.id='upd';b.className='btn';b.textContent=`新しい版があります（v${m[1]}）。タップで更新`;
+    b.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;box-shadow:0 4px 16px rgba(0,0,0,.3);width:max-content;max-width:calc(100vw - 24px);font-size:14px';
     b.onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));document.body.appendChild(b)}catch(e){}
 }
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
