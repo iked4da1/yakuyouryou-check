@@ -752,6 +752,8 @@ function switchTab(t){
 
 /* ---------- イベント ---------- */
 ['#age','#wt'].forEach(s=>$(s).addEventListener('input',()=>{savePt();renderAll()}));
+// iPhone：検索欄に入力中に一覧をタップしてもキーボードが閉じないよう、タップでフォーカスが移るのを止める（クリックはそのまま動く）
+['pointerdown','mousedown'].forEach(t=>$('#list').addEventListener(t,e=>{if(document.activeElement===$('#q')&&e.target.closest('.item'))e.preventDefault()}));
 $('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();picks=[];savePicks();renderAll();$('#age').focus()};
 $('#q').addEventListener('input',renderList);
 $('#tab-calc').onclick=()=>switchTab('calc');$('#tab-master').onclick=()=>switchTab('master');
