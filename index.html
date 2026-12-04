@@ -752,17 +752,20 @@ function switchTab(t){
 
 /* ---------- イベント ---------- */
 ['#age','#wt'].forEach(s=>$(s).addEventListener('input',()=>{savePt();renderAll()}));
+// iPhone：入力中の検索欄の値をプログラムで消すと、日本語入力の状態がずれて「カーソルはあるのに打てない」ことがある。
+// そこで検索欄そのものを新しい空の欄に差し替え、同じタップの中でフォーカスし直す（キーボードは出たまま、入力状態はまっさら）
+function resetQ(){const o=$('#q'),n=o.cloneNode(false);n.value='';o.replaceWith(n);n.focus();renderList()}
 // iPhone：検索欄に入力中に一覧をタップしてもキーボードが閉じないよう、タップでフォーカスが移るのを止める（クリックはそのまま動く）
 ['pointerdown','mousedown'].forEach(t=>$('#list').addEventListener(t,e=>{if(document.activeElement===$('#q')&&e.target.closest('.item'))e.preventDefault()}));
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.04';$('#ver').textContent='v'+VER;
+const VER='2026.12.04.2';$('#ver').textContent='v'+VER;
 $('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();picks=[];savePicks();renderAll();$('#age').focus()};
-$('#q').addEventListener('input',renderList);
+document.addEventListener('input',e=>{if(e.target.id==='q')renderList()}); // #qは差し替えることがあるので委任で受ける
 $('#tab-calc').onclick=()=>switchTab('calc');$('#tab-master').onclick=()=>switchTab('master');
 $('#newDrug').onclick=()=>{editFrom='master';openEditor(null)};
 document.addEventListener('click',e=>{
   const it=e.target.closest('.item');if(it){const id=it.dataset.id;
-    if(picks.includes(id))picks=picks.filter(x=>x!==id);else{picks.push(id);if($('#q').value){$('#q').value='';$('#q').focus()}}
+    if(picks.includes(id))picks=picks.filter(x=>x!==id);else{picks.push(id);if($('#q').value)resetQ()}
     savePicks();renderList();renderRes();return}
   const up=e.target.closest('[data-unpick]');if(up){picks=picks.filter(x=>x!==up.dataset.unpick);savePicks();renderList();renderRes();return}
   const ch=e.target.closest('.chip');if(ch){ind[ch.dataset.did]=ch.dataset.ind;save('pedDose.ind.v1',ind);renderRes();return}
