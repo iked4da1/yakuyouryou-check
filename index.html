@@ -110,10 +110,10 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 .top{padding:10px max(3vw,12px) 12px}
 .top .head{margin-bottom:8px;gap:8px;flex-wrap:nowrap}
 .top h1{font-size:clamp(19px,2.6vw,26px);white-space:nowrap}
-.top h1 span{display:none}
-@media(min-width:600px){.top h1 span{display:inline}}
 .tabs{gap:4px;flex:none}
-.tabs button{min-height:36px;padding:4px 12px;font-size:14px;border-width:1.5px}
+.tabs button{min-height:34px;padding:2px 12px;font-size:14px;border-width:1.5px}
+.tabs .gear{width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.top h1 .ver{font-size:11px;font-weight:500;opacity:.7;margin-left:6px;letter-spacing:0}
 .pt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 8px;align-items:end;max-width:560px}
 .pt label{font-size:12px}
 .pt input{width:100%;font-size:20px;padding:6px 10px;min-height:44px}
@@ -133,10 +133,10 @@ main.band{padding-top:14px}
 <header class="band top">
   <div class="wrap">
     <div class="head">
-      <h1>薬用量チェック<span style="font-size:.5em;font-weight:500;margin-left:.6em">小児・成人</span></h1>
+      <h1>薬用量チェック<small class="ver" id="ver"></small></h1>
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-calc" aria-selected="true">計算</button>
-        <button role="tab" id="tab-master" aria-selected="false">薬剤マスタ</button>
+        <button role="tab" id="tab-master" aria-selected="false" aria-label="薬剤マスタ" title="薬剤マスタ" class="gear"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
     </div>
     <div class="pt">
@@ -608,7 +608,7 @@ function drugHtml(d,a,w){
 }
 function renderRes(){
   const el=$('#res'),ds=picks.map(id=>drugs.find(x=>x.id===id)).filter(Boolean);
-  if(!ds.length){el.innerHTML='<p class="empty">一覧から薬剤をタップして追加してください（複数選べます）。<br>薬剤は「薬剤マスタ」で追加できます。</p>';return}
+  if(!ds.length){el.innerHTML='<p class="empty">一覧から薬剤をタップして追加してください（複数選べます）。<br>薬剤は右上の⚙（薬剤マスタ）で追加できます。</p>';return}
   const a=age(),w=wt();
   el.innerHTML=(ds.length>1?summary(a,w)+`<div class="row" style="margin:0 0 8px"><button class="btn ghost" id="unpickAll">すべて外す</button></div>`:'')+ds.map(d=>drugHtml(d,a,w)).join('');
   el.querySelectorAll('.dcard').forEach(rxCheck);
@@ -754,6 +754,8 @@ function switchTab(t){
 ['#age','#wt'].forEach(s=>$(s).addEventListener('input',()=>{savePt();renderAll()}));
 // iPhone：検索欄に入力中に一覧をタップしてもキーボードが閉じないよう、タップでフォーカスが移るのを止める（クリックはそのまま動く）
 ['pointerdown','mousedown'].forEach(t=>$('#list').addEventListener(t,e=>{if(document.activeElement===$('#q')&&e.target.closest('.item'))e.preventDefault()}));
+// 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
+const VER='2026.12.04';$('#ver').textContent='v'+VER;
 $('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();picks=[];savePicks();renderAll();$('#age').focus()};
 $('#q').addEventListener('input',renderList);
 $('#tab-calc').onclick=()=>switchTab('calc');$('#tab-master').onclick=()=>switchTab('master');
