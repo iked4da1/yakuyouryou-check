@@ -518,6 +518,9 @@ function ageInfo(){const p=parseAge(),el=$('#ageLab');
 const coll=new Intl.Collator('ja');
 const aiu=(a,b)=>coll.compare(kata(String(a.name).normalize('NFKC')),kata(String(b.name).normalize('NFKC')));
 function renderList(){
+  // 検索欄が空のときは一覧を出さない（文字を入れたときだけ候補を出す）
+  if(!$('#q').value.trim()){$('#list').innerHTML='';$('#list').hidden=true;return}
+  $('#list').hidden=false;
   const q=key($('#q').value);
   const sc=d=>{const n=key(d.name),g=key(d.generic),al=key(d.alias)+key(d.maker);
     if(!q)return 1;if(n.startsWith(q))return 4;if(g.startsWith(q)||al.startsWith(q))return 3;if(n.includes(q)||g.includes(q)||al.includes(q))return 2;if(n&&q.includes(n))return 1;return 0};
@@ -608,7 +611,7 @@ function drugHtml(d,a,w){
 }
 function renderRes(){
   const el=$('#res'),ds=picks.map(id=>drugs.find(x=>x.id===id)).filter(Boolean);
-  if(!ds.length){el.innerHTML='<p class="empty">一覧から薬剤をタップして追加してください（複数選べます）。<br>薬剤は右上の⚙（薬剤マスタ）で追加できます。</p>';return}
+  if(!ds.length){el.innerHTML='<p class="empty">検索欄に薬剤名を入れて、出てきた候補をタップしてください（複数選べます）。<br>薬剤は右上の⚙（薬剤マスタ）で追加できます。</p>';return}
   const a=age(),w=wt();
   el.innerHTML=(ds.length>1?summary(a,w)+`<div class="row" style="margin:0 0 8px"><button class="btn ghost" id="unpickAll">すべて外す</button></div>`:'')+ds.map(d=>drugHtml(d,a,w)).join('');
   el.querySelectorAll('.dcard').forEach(rxCheck);
@@ -756,7 +759,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.04.5';$('#ver').textContent='v'+VER;
+const VER='2026.12.04.6';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
