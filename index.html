@@ -145,7 +145,7 @@ main.band{padding-top:14px}
       </div>
     </div>
     <div class="pt">
-      <label><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">年齢<span id="ageLab">（歳.ヶ月）</span></span><input id="age" type="text" inputmode="decimal" name="pd-a" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" placeholder="3.6 / 令和8.9.12"></label>
+      <label><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">年齢<span id="ageLab">（歳.ヶ月）</span></span><input id="age" type="text" inputmode="decimal" name="pd-a" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" placeholder="3.6 / 生まれ 8.9.12・22.4.1"></label>
       <label>体重(kg)<input id="wt" name="pd-w" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" placeholder="例 14.2"></label>
       <button type="button" id="clr" class="btn" style="background:var(--bandInk);color:var(--band)">クリア</button>
     </div>
@@ -411,9 +411,11 @@ $('#age').value=pt.a??(pt.y!=null&&pt.y!==''?pt.y+(pt.m?'.'+pt.m:''):'');$('#wt'
 // 年齢は「歳.ヶ月」表記（3.6＝3歳6ヶ月、1.11＝1歳11ヶ月、0.8＝8ヶ月）
 function parseAge(){const t=$('#age').value.normalize('NFKC').trim().replace(/[歳才]/g,'.').replace(/[ヶか箇ケ]?月/g,'').replace(/\.$/,'');
   if(!t)return null;
-  // 令和の生年月日（8.9.12＝令和8年9月12日生まれ）から満年齢を計算
-  const b=t.replace(/^(r|令和)/i,'').match(/^(\d{1,2})[.\/年](\d{1,2})[.\/日]?(\d{1,2})日?$/);
-  if(b)return fromBirth(2018+ +b[1],+b[2],+b[3],`R${+b[1]}.${+b[2]}.${+b[3]}生`);
+  // 生年月日（年.月.日）から満年齢を計算。元号を省いたときは、年が今の令和の年以下なら令和、それより大きければ平成
+  // 例（令和8年時点）：8.9.12→令和8年、22.4.1→平成22年。H/R（平成/令和）を付ければその元号で読む
+  const b=t.match(/^(h|r|平成|令和)?(\d{1,2})[.\/年](\d{1,2})[.\/月]?(\d{1,2})日?$/i);
+  if(b){const n=+b[2],ry=new Date().getFullYear()-2018,e=b[1]?(/^(h|平成)$/i.test(b[1])?'H':'R'):(n<=ry?'R':'H');
+    const r=fromBirth((e==='R'?2018:1988)+n,+b[3],+b[4],`${e}${n}.${+b[3]}.${+b[4]}生`);if(!r.err)r.era=e==='R'?'令和':'平成';return r}
   const m=t.match(/^(\d{1,3})(?:\.(\d{1,2}))?$/);if(!m)return {err:'歳.ヶ月で入力'};
   const y=+m[1],mo=m[2]!=null?+m[2]:0;if(mo>11)return {err:'ヶ月は0〜11'};return {y,mo,v:y+mo/12}}
 function fromBirth(Y,M,D,lab){
@@ -522,7 +524,7 @@ function ruleCard(d,R,w){
 function savePt(){save(PKEY,{a:$('#age').value,w:$('#wt').value})}
 function ageInfo(){const p=parseAge(),el=$('#ageLab');
   el.style.color=p&&p.err?'#8a1c00':'';
-  el.textContent=!p?'（歳.ヶ月）':p.err?'（'+p.err+'）':` ＝ ${p.y?p.y+'歳':''}${p.mo||!p.y?p.mo+'ヶ月':''}${p.birth&&!p.y?p.days+'日':''}`}
+  el.textContent=!p?'（歳.ヶ月）':p.err?'（'+p.err+'）':`${p.era?'('+p.era+')':''} ＝ ${p.y?p.y+'歳':''}${p.mo||!p.y?p.mo+'ヶ月':''}${p.birth&&!p.y?p.days+'日':''}`}
 // あいうえお順（ひらがな・カタカナを同一視）
 const coll=new Intl.Collator('ja');
 const aiu=(a,b)=>coll.compare(kata(String(a.name).normalize('NFKC')),kata(String(b.name).normalize('NFKC')));
@@ -766,7 +768,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.2';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
