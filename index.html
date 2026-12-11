@@ -29,7 +29,7 @@
 html{background:var(--bandTop);touch-action:manipulation;height:100%;overflow:hidden;overscroll-behavior:none}
 body{height:100%;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
 body>header.top{flex:none}
-body>main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:calc(24px + env(safe-area-inset-bottom))!important} /* ダブルタップ拡大を止める（ピンチでの拡大・縮小はできる） */
+body>main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:calc(96px + env(safe-area-inset-bottom))!important} /* 下端はiPhoneがぼかすので、最後まで読めるよう余白を多めに */ /* ダブルタップ拡大を止める（ピンチでの拡大・縮小はできる） */
 button,a,input,select,label,.item,.chip{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;}
 h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
@@ -120,7 +120,7 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 .legend .fx{display:inline-block;margin:0;padding:0 5px}
 
 /* コンパクトなヘッダー */
-.top{padding:calc(env(safe-area-inset-top) + 12px) max(3vw,12px) 12px}
+.top{padding:calc(env(safe-area-inset-top) + 20px) max(3vw,12px) 12px} /* 上端のぼかしにタイトルがかからないよう少し下げる */
 /* 青い帯の下に影 */
 .top{position:relative;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .dcard,[id^=d-]{scroll-margin-top:8px}
@@ -780,7 +780,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.11';
+const VER='2026.12.11.12';
 $('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
