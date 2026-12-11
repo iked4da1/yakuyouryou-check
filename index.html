@@ -197,7 +197,7 @@ main.band{padding-top:14px}
 const KEY='pedDose.drugs.v1', PKEY='pedDose.patient.v1', SEEN='pedDose.seenDefaults.v1';
 const FORMS=['散剤・DS','水剤・シロップ','錠剤','テープ','坐剤','その他'];
 const UNITS=['g','mL','錠','枚','個','包'];
-const COUNT=['錠','枚','個','包'];
+const COUNT=['錠','枚','個','包','容器'];
 /* rule: {label,ageFrom,ageTo,wFrom,wTo,kind:'mgkg'|'mg'|'unit',basis:'dose'|'day',min,max,times,days,maxDose,maxDay,maxDayKg,note} */
 const S_=(o)=>({label:'',mg:null,unit:'g',split:'free',maxUse:null,yj:'',...o});
 const R_=(o)=>({label:'',ageFrom:null,ageTo:null,wFrom:null,wTo:null,kind:'mgkg',basis:'dose',min:null,max:null,times:null,days:null,maxDose:null,maxDay:null,maxDayKg:null,note:'',only:[],fold:false,ind:'',...o});
@@ -416,6 +416,13 @@ const DEFAULTS=[
   rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:3,max:6,times:3,note:'1日3〜6gを3回に分割。年齢、症状により適宜増減'})],
   adult:6,adultMin:3,
   memo:SRC+'この薬は量を「製剤のg」で登録している（1g中ビフィズス菌10ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量3〜6gの下限〜上限で換算）。生菌製剤のため吸湿に注意（分包時は気密容器で低湿度保存）。'},
+ {id:'s44',name:'イナビル吸入粉末剤20mg',alias:'ラニナミビル',generic:'ラニナミビルオクタン酸エステル水和物',form:'その他',
+  specs:[S_({label:'吸入粉末剤20mg',mg:20,unit:'容器',split:'none',yj:'6250703G1022'})],
+  rules:[R_({ind:'治療',label:'10歳未満',ageTo:10,kind:'mg',basis:'dose',min:20,max:20,times:1,note:'単回吸入'}),
+         R_({ind:'治療',label:'10歳以上・成人',ageFrom:10,kind:'mg',basis:'dose',min:40,max:40,times:1,note:'単回吸入'}),
+         R_({ind:'予防',label:'10歳未満',ageTo:10,kind:'mg',basis:'dose',min:20,max:20,times:1,note:'単回吸入'}),
+         R_({ind:'予防',label:'10歳以上・成人',ageFrom:10,kind:'mg',basis:'dose',min:40,max:40,times:1,note:'単回吸入。または20mgを1日1回、2日間吸入'})],
+  memo:SRC+'1容器中ラニナミビルオクタン酸エステルとして20mg。添付文書の用量は年齢（10歳未満／10歳以上）で決まり、体重によらない。予防は原則として発症者の同居家族・共同生活者のうち高齢者（65歳以上）、慢性呼吸器・心疾患、代謝性疾患（糖尿病等）、腎機能障害の患者が対象。気管支攣縮・呼吸困難の報告あり。乳糖水和物を含む（夾雑物として乳蛋白）。'},
 ].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:33,...d}));
 const REMOVED=['s3','s12','s17','s18','s5']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ。s5: カルボシステインシロップをs20に統合 // 統合して無くなったサンプル
 
@@ -845,7 +852,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.23';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.24';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
