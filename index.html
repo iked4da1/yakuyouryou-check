@@ -435,7 +435,7 @@ const age=()=>{const p=parseAge();return p&&!p.err?p.v:null};
 const wt=()=>{const w=num($('#wt').value);return w&&w>0?w:null};
 const rng=(a,b,d,u)=>a==null?'–':(Math.abs(a-b)<1e-9?r(a,d):r(a,d)+'〜'+r(b,d))+(u?`<small>${esc(u)}</small>`:'');
 const sn=p=>p.label||`${r(p.mg,3)}mg/${p.unit}`;
-const SU=d=>d.specs.map(p=>esc(p.label?`${p.label}（${r(p.mg,3)}mg/${p.unit}）`:sn(p))).join(' / ');
+const SU=d=>vs(d).map(p=>esc(p.label?`${p.label}（${r(p.mg,3)}mg/${p.unit}）`:sn(p))).join(' / ');
 // ひらがな→カタカナにそろえて比較（「かろ」で「カロナール」がヒット）
 const kata=t=>t.replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
 const key=t=>kata(String(t||'').normalize('NFKC').toLowerCase()).replace(/[\d.]+\s*(mg|μg|ug|g|ml|%)?/g,'').replace(/[\s「」()（）・,、]/g,'');
@@ -449,7 +449,11 @@ const cut=p=>!!fr(p)&&COUNT.includes(p.unit);
 const fmtC=v=>{const i=Math.floor(v+1e-6),f=v-i,t=f<1e-6?'':Math.abs(f-.5)<1e-6?'½':Math.abs(f-2/3)<1e-6?'⅔':r(f,2);return (i||!t?String(i):'')+t};
 // a〜bの範囲で使える量（分割ルールに合う量）
 function cands(p,a,b){const f=fr(p),o=[];if(!f)return o;for(let i=Math.floor(a);i<=Math.ceil(b);i++)f.forEach(x=>{const v=i+x;if(v>1e-9&&v>=a-1e-6&&v<=b+1e-6)o.push(v)});return o.sort((x,y)=>x-y)}
-const usable=(d,hi,R)=>d.specs.filter(p=>(p.maxUse==null||hi<=p.maxUse+1e-9)&&(!R||!(R.only||[]).length||R.only.includes(sn(p))));
+// 普段使わない規格を隠す（端末に保存。初期データの更新があっても残る）
+let HID=new Set(load('pedDose.hiddenSpecs.v1',[]));
+const hk=(d,p)=>d.id+'|'+sn(p);
+const vs=d=>d.specs.filter(p=>!HID.has(hk(d,p)));
+const usable=(d,hi,R)=>vs(d).filter(p=>(p.maxUse==null||hi<=p.maxUse+1e-9)&&(!R||!(R.only||[]).length||R.only.includes(sn(p))));
 const divisible=(p,c)=>c>0&&(!fr(p)||cands(p,c,c).length>0);
 // 割り切れる量の候補
 function nice(p,a,b){if(!cut(p))return '';const o=cands(p,a,b).slice(0,4).map(v=>fmtC(v)+p.unit);return o.length?'◎ '+o.join('・'):warn('分割ルールに合う量なし')}
@@ -543,7 +547,7 @@ function renderList(){
 }
 function pi(d){const L=[];
   if(/^https?:\/\//.test(d.piUrl||''))L.push([d.piUrl,'添付文書']);
-  const ys=d.specs.filter(p=>/^[0-9A-Z]{12}$/.test(p.yj||''));
+  const ys=vs(d).filter(p=>/^[0-9A-Z]{12}$/.test(p.yj||''));
   ys.forEach(p=>L.push(['https://www.pmda.go.jp/PmdaSearch/rdSearch/02/'+p.yj+'?user=1','添付文書'+(ys.length>1?' '+sn(p):'')]));
   if(!L.length)L.push(['https://www.google.com/search?q='+encodeURIComponent('site:pmda.go.jp '+d.name+' 添付文書'),'PMDAで添付文書を検索']);
   return '<div class="row" style="margin:0 0 14px">'+L.map(([u,t])=>`<a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')+'</div>'}
@@ -674,7 +678,7 @@ function renderMaster(){
        <button class="btn ${d.verified?'ghost':''}" data-verify="${esc(d.id)}" style="flex:none;padding:6px 12px;min-height:40px">${d.verified?'確認を外す':'✓ 確認済にする'}</button></div>
      <div class="hint" style="margin:2px 0 6px">${esc(d.generic||'')}${d.alias?'（'+esc(d.alias)+'）':''} ・ ${esc(d.form)}${d.maker?' ・ '+esc(d.maker):''}</div>
      ${pi(d).replace('margin:0 0 14px','margin:0 0 8px')}
-     <ul class="vlist"><li><b>規格</b>　${d.specs.length?U(d,d.specs.map(specTxt).join('<br>')):'未登録'}</li>
+     <ul class="vlist"><li><b>規格</b>　${d.specs.length?d.specs.map(p=>{const h=HID.has(hk(d,p));return `<span style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;${h?'opacity:.5':''}"><span>${U(d,specTxt(p))}${h?' <b>（非表示）</b>':''}</span><button class="btn ghost" data-hide="${esc(hk(d,p))}" style="flex:none;padding:2px 10px;min-height:32px;font-size:13px">${h?'表示する':'隠す'}</button></span>`}).join(''):'未登録'}</li>
        ${U(d,d.rules.map(R=>`<li>${ruleTxt(d,R)}</li>`).join(''))||'<li>用量ルール未登録</li>'}
        ${d.adult?`<li>成人1日量（上限・換算用）：${r(d.adult)}mg</li>`:''}${d.contraText?`<li>禁忌：${esc(d.contraText)}</li>`:''}</ul>
      <div class="row" style="margin-top:6px"><button class="btn ghost" data-edit="${esc(d.id)}">編集</button>${d.rev===99&&DEFAULTS.some(n=>n.id===d.id)?`<button class="btn ghost" data-restore="${esc(d.id)}">初期データに戻す</button>`:''}</div></article>`).join(''):'<p class="empty">要確認の薬剤はありません 🎉</p>');
@@ -773,7 +777,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.15';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.16';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
@@ -796,6 +800,7 @@ document.addEventListener('click',e=>{
   const ch=e.target.closest('.chip');if(ch){ind[ch.dataset.did]=ch.dataset.ind;save('pedDose.ind.v1',ind);renderRes();return}
   const vf=e.target.closest('[data-verify]');if(vf){const d=drugs.find(x=>x.id===vf.dataset.verify);if(d){d.verified=!d.verified;d.updated=false;d.verifiedAt=d.verified?new Date().toISOString().slice(0,10):null;save(KEY,drugs);renderAll()}return}
   if(e.target.id==='onlyTodo'){onlyTodo=e.target.checked;renderMaster();return}
+  const hd=e.target.closest('[data-hide]');if(hd){const k=hd.dataset.hide;HID.has(k)?HID.delete(k):HID.add(k);save('pedDose.hiddenSpecs.v1',[...HID]);renderAll();renderMaster();return}
   // 初期データに戻す（自分で編集・削除した初期薬剤を、最新の初期データで置き換える）
   const rs=e.target.closest('[data-restore]');if(rs){const n=DEFAULTS.find(z=>z.id===rs.dataset.restore);if(!n)return;
     const i=drugs.findIndex(x=>x.id===n.id);
