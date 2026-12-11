@@ -321,13 +321,13 @@ const DEFAULTS=[
   specs:[S_({label:'DS1.5%',mg:15,unit:'g',yj:'2239001R1129'}),S_({label:'シロップ0.3%',mg:3,unit:'mL',yj:'2239001Q1204'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:0.9,max:0.9,times:3,note:'1日0.9mg/kg（DS 0.06g/kg・シロップ 0.3mL/kg）を分3。年齢・症状により適宜増減'})],
   memo:SRC+'幼・小児用（成人用量なし）。DS1.5%は1g中15mg（用時溶解、アスパルテーム含有）、シロップ0.3%は1mL中3mg。急性気管支炎・気管支喘息の去痰。'},
- {id:'s27',name:'レボセチリジン塩酸塩シロップ0.05%',maker:'ニプロ',alias:'ザイザル',generic:'レボセチリジン塩酸塩',form:'水剤・シロップ',
-  specs:[S_({label:'シロップ0.05%',mg:0.5,unit:'mL',yj:'4490028Q1079'})],
-  rules:[R_({label:'小児',ageFrom:0.5,ageTo:1,kind:'mg',min:1.25,max:1.25,times:1,note:'2.5mL'}),
-         R_({label:'小児',ageFrom:1,ageTo:7,kind:'mg',min:1.25,max:1.25,times:2,note:'2.5mL。朝食後及び就寝前'}),
-         R_({label:'小児',ageFrom:7,ageTo:15,kind:'mg',min:2.5,max:2.5,times:2,note:'5mL。朝食後及び就寝前'}),
-         R_({label:'成人',ageFrom:15,kind:'mg',min:5,max:5,times:1,maxDay:10,note:'就寝前。最高1日10mg（20mL）'})],
-  memo:SRC+'1mL中0.5mg。6ヵ月未満は臨床試験なし。重度腎障害（CLcr10mL/min未満）は禁忌。成人の腎機能別：CLcr50〜79は2.5mg1日1回、30〜49は2.5mg2日に1回、10〜29は2.5mg週2回（3〜4日に1回）。腎障害のある小児は腎クリアランスと体重を考慮して個別に調整。高齢者は低用量から。'},
+ {id:'s27',name:'レボセチリジン塩酸塩（シロップ0.05%・DS0.5%）',maker:'シロップ ニプロ／DS YD',alias:'ザイザル',generic:'レボセチリジン塩酸塩',form:'水剤・シロップ',
+  specs:[S_({label:'シロップ0.05%',mg:0.5,unit:'mL',yj:'4490028Q1079'}),S_({label:'DS0.5%',mg:5,unit:'g',yj:'4490028R1031'})],
+  rules:[R_({label:'小児',ageFrom:0.5,ageTo:1,kind:'mg',min:1.25,max:1.25,times:1,note:'シロップ2.5mL／DS0.25g'}),
+         R_({label:'小児',ageFrom:1,ageTo:7,kind:'mg',min:1.25,max:1.25,times:2,note:'シロップ2.5mL／DS0.25g。朝食後及び就寝前'}),
+         R_({label:'小児',ageFrom:7,ageTo:15,kind:'mg',min:2.5,max:2.5,times:2,note:'シロップ5mL／DS0.5g。朝食後及び就寝前'}),
+         R_({label:'成人',ageFrom:15,kind:'mg',min:5,max:5,times:1,maxDay:10,note:'就寝前。最高1日10mg（シロップ20mL／DS2g）'})],
+  memo:SRC+'シロップ0.05%（ニプロ）：1mL中0.5mg。DS0.5%（YD）：1g中5mg、用時溶解。用量は両剤同じ。6ヵ月未満は臨床試験なし。重度腎障害（CLcr10mL/min未満）は禁忌。成人の腎機能別：CLcr50〜79は2.5mg1日1回、30〜49は2.5mg2日に1回、10〜29は2.5mg週2回（3〜4日に1回）。腎障害のある小児は腎クリアランスと体重を考慮して個別に調整。高齢者は低用量から。'},
  {id:'s28',name:'リンデロンシロップ0.01%',generic:'ベタメタゾン',form:'水剤・シロップ',
   specs:[S_({label:'シロップ0.01%',mg:0.1,unit:'mL',yj:'2454004Q1078'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mg',basis:'day',min:0.15,max:4,note:'1日1〜4回に分割。年齢、症状により適宜増減'}),
@@ -365,7 +365,7 @@ const DEFAULTS=[
   rules:[R_({label:'小児',ageTo:16,kind:'mgkg',basis:'dose',min:4,max:8,times:2,note:'本剤20〜40mg/kg。朝及び就寝前。開始用量は年齢・症状・合併症等を考慮して決定し、臨床症状等を確認しながら適宜増減'}),
          R_({label:'開始量（6〜15歳・気管支喘息）',ageFrom:6,ageTo:16,kind:'mgkg',basis:'dose',min:4,max:5,times:2,note:'添付文書7.2：8〜10mg/kg/日（1回4〜5mg/kg 1日2回）より開始し、臨床効果と血中濃度を確認しながら調節'})],
   memo:SRC+'劇薬。1g中テオフィリン200mg。適応：気管支喘息、喘息性（様）気管支炎。血中濃度のモニタリングを行うなど慎重に投与。特に、てんかん・痙攣の既往、発熱している小児、6ヵ月未満の乳児はより慎重に（6ヵ月未満はクリアランスが低い）。発熱時は一時減量・中止など調整が必要なことがある。他の薬剤と配合しないことが望ましい。懸濁液剤として調剤しない。用時水に懸濁（顆粒のままも可）、懸濁後は速やかに服用。添付文書7.2に「6〜15歳」とあるため小児は16歳未満（15歳まで）で登録。禁忌：本剤・他のキサンチン系で重篤な副作用歴、12時間以内にアデノシン使用。'},
-].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:31,...d}));
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:32,...d}));
 const REMOVED=['s3','s12','s17','s18','s5']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ。s5: カルボシステインシロップをs20に統合 // 統合して無くなったサンプル
 
 const $=s=>document.querySelector(s);
@@ -766,7 +766,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.07';$('#ver').textContent='v'+VER;
+const VER='2026.12.11';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
