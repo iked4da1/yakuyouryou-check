@@ -2,13 +2,11 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="小児薬用量">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#4fb3e8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16466a">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4fb3e8">
 <title>小児薬用量チェック</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -20,18 +18,14 @@
    LAYOUT: patient band → drug list | result (stack under 760px); master editor on second tab */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0d1724);--ink:light-dark(#10223a,#e6eef7);--sub:light-dark(#53647a,#9fb0c4);
---band:light-dark(#4fb3e8,#16466a);--bandTop:var(--band);--bandInk:light-dark(#08243d,#eaf5ff);
+--band:light-dark(#4fb3e8,#16466a);--bandInk:light-dark(#08243d,#eaf5ff);
 --line:light-dark(#dbe3ec,#25374c);--card:light-dark(#f6f9fc,#132234);
 --warn:#ff7a1a;--warnBg:light-dark(#fff1e6,#3a2312);--ok:light-dark(#0b6e8f,#7fd0ef);--okBg:light-dark(#e6f4fb,#10314a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-/* 青い帯は動かさず、下の白い部分だけがスクロール（引っ張る動きも白い部分の中だけ） */
-html{background:var(--bandTop);touch-action:manipulation;height:100%;overflow:hidden;overscroll-behavior:none}
-body{height:100%;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
-body>header.top{flex:none}
-body>main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:calc(96px + env(safe-area-inset-bottom))!important} /* 下端はiPhoneがぼかすので、最後まで読めるよう余白を多めに */ /* ダブルタップ拡大を止める（ピンチでの拡大・縮小はできる） */
+html{touch-action:manipulation} /* ダブルタップでの拡大を止める（ピンチでの拡大・縮小はできる） */
 button,a,input,select,label,.item,.chip{touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
 .band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
 .top{background:var(--band);color:var(--bandInk)}
@@ -120,10 +114,7 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 .legend .fx{display:inline-block;margin:0;padding:0 5px}
 
 /* コンパクトなヘッダー */
-.top{padding:calc(env(safe-area-inset-top) + 20px) max(3vw,12px) 12px} /* 上端のぼかしにタイトルがかからないよう少し下げる */
-/* 青い帯の下に影 */
-.top{position:relative;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.dcard,[id^=d-]{scroll-margin-top:8px}
+.top{padding:10px max(3vw,12px) 12px}
 .top .head{margin-bottom:8px;gap:8px;flex-wrap:nowrap}
 .top h1{font-size:clamp(19px,2.6vw,26px);white-space:nowrap}
 .tabs{gap:4px;flex:none}
@@ -771,7 +762,7 @@ function submitEditor(e){
 function closeEditor(){editing=null;$('#editor').hidden=true;$('#editor').innerHTML=''}
 function switchTab(t){
   $('#tab-calc').setAttribute('aria-selected',t==='calc');$('#tab-master').setAttribute('aria-selected',t==='master');
-  $('#v-calc').hidden=t!=='calc';$('#v-master').hidden=t!=='master';if(t==='master')renderMaster();$('main').scrollTop=0;
+  $('#v-calc').hidden=t!=='calc';$('#v-master').hidden=t!=='master';if(t==='master')renderMaster();
 }
 
 /* ---------- イベント ---------- */
@@ -780,8 +771,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.12';
-$('#ver').textContent='v'+VER;
+const VER='2026.12.11.13';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
