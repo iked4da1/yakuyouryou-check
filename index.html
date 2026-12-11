@@ -405,6 +405,16 @@ const DEFAULTS=[
   rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:150,max:150,times:3,note:'細粒1.5gを1日3回に分けて食後。年齢、症状により適宜増減'})],
   adult:150,
   memo:SRC+'1g中テプレノン100mg。添付文書の用量は成人のみ（小児は成人量からの換算を参考に。成人と小児の境目は記載がないため15歳としている）。効能：急性胃炎・慢性胃炎の急性増悪期の胃粘膜病変の改善、胃潰瘍。'},
+ {id:'s42',name:'ミヤBM細粒',alias:'宮入菌 酪酸菌',generic:'酪酸菌（宮入菌）',form:'散剤・DS',cu:'g',
+  specs:[S_({label:'細粒',mg:1,unit:'g',yj:'2316009C1026'})],
+  rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:1.5,max:3,times:3,note:'1日1.5〜3gを3回に分割。年齢、症状により適宜増減'})],
+  adult:3,
+  memo:SRC+'この薬は量を「製剤のg」で登録している（1g中に宮入菌末40ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量は1.5〜3gの幅があり、換算は上限3gから）。'},
+ {id:'s43',name:'ラックビー微粒N',alias:'ビフィズス菌',generic:'ビフィズス菌',form:'散剤・DS',cu:'g',
+  specs:[S_({label:'微粒N',mg:1,unit:'g',yj:'2316014B1030'})],
+  rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:3,max:6,times:3,note:'1日3〜6gを3回に分割。年齢、症状により適宜増減'})],
+  adult:6,
+  memo:SRC+'この薬は量を「製剤のg」で登録している（1g中ビフィズス菌10ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量は3〜6gの幅があり、換算は上限6gから）。生菌製剤のため吸湿に注意（分包時は気密容器で低湿度保存）。'},
 ].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:32,...d}));
 const REMOVED=['s3','s12','s17','s18','s5']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ。s5: カルボシステインシロップをs20に統合 // 統合して無くなったサンプル
 
@@ -814,7 +824,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.18';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.19';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
