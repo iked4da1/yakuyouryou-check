@@ -667,6 +667,8 @@ function renderMaster(){
   const ds=[...drugs].sort((a,b)=>(a.verified?1:0)-(b.verified?1:0)||aiu(a,b)).filter(d=>!onlyTodo||!d.verified);
   $('#mlist').innerHTML=`<div class="row" style="align-items:center;margin:0 0 10px"><b>要確認 ${todo} / 全 ${drugs.length}剤</b>
     <label style="display:flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" id="onlyTodo" style="min-height:auto;width:20px;height:20px"${onlyTodo?' checked':''}>要確認だけ表示</label></div>`+
+   // 消してしまった初期薬剤を戻す
+   ((m=>m.length?`<details class="vcard" style="margin:0 0 10px"><summary><b>消した初期薬剤を戻す（${m.length}剤）</b></summary><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">${m.map(n=>`<button class="btn ghost" data-restore="${esc(n.id)}">${esc(n.name)} を戻す</button>`).join('')}</div></details>`:'')(DEFAULTS.filter(n=>!drugs.some(x=>x.id===n.id))))+
    (ds.length?ds.map(d=>`<article class="vcard${d.verified?' done':''}">
      <div class="dhead"><h3 style="margin:0;font-size:17px">${esc(d.name)}${d.verified?'<span class="tag">確認済</span>':d.updated?'<span class="tag w">更新・要再確認</span>':'<span class="tag w">要確認</span>'}</h3>
        <button class="btn ${d.verified?'ghost':''}" data-verify="${esc(d.id)}" style="flex:none;padding:6px 12px;min-height:40px">${d.verified?'確認を外す':'✓ 確認済にする'}</button></div>
@@ -675,7 +677,7 @@ function renderMaster(){
      <ul class="vlist"><li><b>規格</b>　${d.specs.length?U(d,d.specs.map(specTxt).join('<br>')):'未登録'}</li>
        ${U(d,d.rules.map(R=>`<li>${ruleTxt(d,R)}</li>`).join(''))||'<li>用量ルール未登録</li>'}
        ${d.adult?`<li>成人1日量（上限・換算用）：${r(d.adult)}mg</li>`:''}${d.contraText?`<li>禁忌：${esc(d.contraText)}</li>`:''}</ul>
-     <div class="row" style="margin-top:6px"><button class="btn ghost" data-edit="${esc(d.id)}">編集</button></div></article>`).join(''):'<p class="empty">要確認の薬剤はありません 🎉</p>');
+     <div class="row" style="margin-top:6px"><button class="btn ghost" data-edit="${esc(d.id)}">編集</button>${d.rev===99&&DEFAULTS.some(n=>n.id===d.id)?`<button class="btn ghost" data-restore="${esc(d.id)}">初期データに戻す</button>`:''}</div></article>`).join(''):'<p class="empty">要確認の薬剤はありません 🎉</p>');
 }
 const opt=(arr,v)=>arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
 const sopt=(pairs,v)=>pairs.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('');
@@ -771,7 +773,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.14';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.15';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
@@ -794,6 +796,11 @@ document.addEventListener('click',e=>{
   const ch=e.target.closest('.chip');if(ch){ind[ch.dataset.did]=ch.dataset.ind;save('pedDose.ind.v1',ind);renderRes();return}
   const vf=e.target.closest('[data-verify]');if(vf){const d=drugs.find(x=>x.id===vf.dataset.verify);if(d){d.verified=!d.verified;d.updated=false;d.verifiedAt=d.verified?new Date().toISOString().slice(0,10):null;save(KEY,drugs);renderAll()}return}
   if(e.target.id==='onlyTodo'){onlyTodo=e.target.checked;renderMaster();return}
+  // 初期データに戻す（自分で編集・削除した初期薬剤を、最新の初期データで置き換える）
+  const rs=e.target.closest('[data-restore]');if(rs){const n=DEFAULTS.find(z=>z.id===rs.dataset.restore);if(!n)return;
+    const i=drugs.findIndex(x=>x.id===n.id);
+    if(i>=0&&!confirm(`「${drugs[i].name}」を初期データに戻します。自分で編集した内容は消えます。よろしいですか？`))return;
+    const nd=norm(structuredClone(n));if(i>=0)drugs[i]=nd;else drugs.push(nd);save(KEY,drugs);renderAll();renderMaster();return}
   if(e.target.id==='unpickAll'){picks=[];savePicks();renderList();renderRes();return}
   const ed=e.target.closest('[data-edit]');if(ed){editFrom=ed.closest('#v-calc')?'calc':'master';openEditor(ed.dataset.edit);return}
   if(e.target.closest('[data-delspec]')){e.target.closest('.spec').remove();return}
