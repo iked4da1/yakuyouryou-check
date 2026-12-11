@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="薬用量">
+<meta name="apple-mobile-web-app-title" content="小児薬用量">
 <meta name="theme-color" content="#4fb3e8">
-<title>薬用量チェック</title>
+<title>小児薬用量チェック</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -119,6 +119,7 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 .tabs button{min-height:34px;padding:2px 12px;font-size:14px;border-width:1.5px}
 .tabs .gear{width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .top h1 .ver{font-size:11px;font-weight:500;opacity:.7;margin-left:6px;letter-spacing:0}
+@media(max-width:380px){.top h1 .ver{display:block;margin-left:0;font-size:10px;line-height:1.2}}
 .pt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:4px 8px;align-items:end;max-width:560px}
 .pt label{font-size:12px}
 .pt input{width:100%;font-size:20px;padding:6px 10px;min-height:44px}
@@ -138,14 +139,14 @@ main.band{padding-top:14px}
 <header class="band top">
   <div class="wrap">
     <div class="head">
-      <h1>薬用量チェック<small class="ver" id="ver"></small></h1>
+      <h1>小児薬用量チェック<small class="ver" id="ver"></small></h1>
       <div class="tabs" role="tablist">
         <button role="tab" id="tab-calc" aria-selected="true">計算</button>
         <button role="tab" id="tab-master" aria-selected="false" aria-label="薬剤マスタ" title="薬剤マスタ" class="gear"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
     </div>
     <div class="pt">
-      <label><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">年齢<span id="ageLab">（歳.ヶ月）</span></span><input id="age" type="text" inputmode="decimal" name="pd-a" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" placeholder="3.6 / 生まれ 8.9.12・22.4.1"></label>
+      <label><span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">年齢<span id="ageLab">（歳.ヶ月）</span></span><input id="age" type="text" inputmode="decimal" name="pd-a" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" placeholder="3.6 / 22.4.1"></label>
       <label>体重(kg)<input id="wt" name="pd-w" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" data-form-type="other" placeholder="例 14.2"></label>
       <button type="button" id="clr" class="btn" style="background:var(--bandInk);color:var(--band)">クリア</button>
     </div>
@@ -768,7 +769,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.2';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.3';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
