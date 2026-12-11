@@ -113,6 +113,9 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 
 /* コンパクトなヘッダー */
 .top{padding:10px max(3vw,12px) 12px}
+/* 青い帯（タイトル・年齢・体重）は画面上部に固定し、下だけスクロール */
+.top{position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.dcard,[id^=d-]{scroll-margin-top:var(--topH,140px)}
 .top .head{margin-bottom:8px;gap:8px;flex-wrap:nowrap}
 .top h1{font-size:clamp(19px,2.6vw,26px);white-space:nowrap}
 .tabs{gap:4px;flex:none}
@@ -769,7 +772,9 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.3';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.4';
+// 固定した帯の高さ分、薬カードへのジャンプ位置を下げる
+const setTopH=()=>document.documentElement.style.setProperty('--topH',($('header.top').offsetHeight+8)+'px');setTopH();addEventListener('resize',setTopH);$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
