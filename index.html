@@ -23,10 +23,13 @@
 --warn:#ff7a1a;--warnBg:light-dark(#fff1e6,#3a2312);--ok:light-dark(#0b6e8f,#7fd0ef);--okBg:light-dark(#e6f4fb,#10314a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-/* 引っ張ったとき、上には帯の色・下には通常の背景色が見えるようにする（伸びる動き自体は残す） */
-html{background:linear-gradient(var(--band) 50%,var(--bg) 50%) fixed;background-color:var(--bg);touch-action:manipulation} /* ダブルタップ拡大を止める（ピンチでの拡大・縮小はできる） */
+/* 青い帯は動かさず、下の白い部分だけがスクロール（引っ張る動きも白い部分の中だけ） */
+html{background:var(--band);touch-action:manipulation;height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100%;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none}
+body>header.top{flex:none}
+body>main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:calc(24px + env(safe-area-inset-bottom))!important} /* ダブルタップ拡大を止める（ピンチでの拡大・縮小はできる） */
 button,a,input,select,label,.item,.chip{touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;}
 h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
 .band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
 .top{background:var(--band);color:var(--bandInk)}
@@ -116,9 +119,9 @@ textarea{width:100%;min-height:120px;font-family:ui-monospace,monospace;font-siz
 
 /* コンパクトなヘッダー */
 .top{padding:10px max(3vw,12px) 12px}
-/* 青い帯（タイトル・年齢・体重）は画面上部に固定し、下だけスクロール */
-.top{position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.dcard,[id^=d-]{scroll-margin-top:var(--topH,140px)}
+/* 青い帯の下に影 */
+.top{position:relative;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.dcard,[id^=d-]{scroll-margin-top:8px}
 .top .head{margin-bottom:8px;gap:8px;flex-wrap:nowrap}
 .top h1{font-size:clamp(19px,2.6vw,26px);white-space:nowrap}
 .tabs{gap:4px;flex:none}
@@ -766,7 +769,7 @@ function submitEditor(e){
 function closeEditor(){editing=null;$('#editor').hidden=true;$('#editor').innerHTML=''}
 function switchTab(t){
   $('#tab-calc').setAttribute('aria-selected',t==='calc');$('#tab-master').setAttribute('aria-selected',t==='master');
-  $('#v-calc').hidden=t!=='calc';$('#v-master').hidden=t!=='master';if(t==='master')renderMaster();
+  $('#v-calc').hidden=t!=='calc';$('#v-master').hidden=t!=='master';if(t==='master')renderMaster();$('main').scrollTop=0;
 }
 
 /* ---------- イベント ---------- */
@@ -775,9 +778,8 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.7';
-// 固定した帯の高さ分、薬カードへのジャンプ位置を下げる
-const setTopH=()=>document.documentElement.style.setProperty('--topH',($('header.top').offsetHeight+8)+'px');setTopH();addEventListener('resize',setTopH);$('#ver').textContent='v'+VER;
+const VER='2026.12.11.8';
+$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
