@@ -622,7 +622,7 @@ const ftc=p=>(FT[p.unit]||['ot'])[0];
 const fx=(p,h)=>`<span class="fx f-${ftc(p)}">${h}</span>`;
 function qtxt(d,lo,hi,R){
   const ss=usable(d,hi,R);if(!ss.length)return `${rt(lo,hi,1)}mg`;
-  const one=ss.length===1,ex=Math.abs(lo-hi)<1e-9;
+  const one=vs(d).length<2,ex=Math.abs(lo-hi)<1e-9; // 規格が複数ある薬は、使える規格が1つでも規格名を出す
   let it=ss.map(p=>{const a=lo/p.mg,b=hi/p.mg,nm=one?'':sn(p)+' ';
     if(!cut(p))return {u:p.unit,c:a,t:fx(p,esc(`${nm}${rt(a,b,ud(p.unit))}${p.unit}`))};
     const c=cands(p,a,b);return c.length?{u:p.unit,c:c[0],t:fx(p,esc(`${nm}${c.slice(0,3).map(fmtC).join('・')}${p.unit}`))}:null}).filter(Boolean);
@@ -828,7 +828,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.20';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.21';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
