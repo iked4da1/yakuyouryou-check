@@ -23,9 +23,9 @@
 --warn:#ff7a1a;--warnBg:light-dark(#fff1e6,#3a2312);--ok:light-dark(#0b6e8f,#7fd0ef);--okBg:light-dark(#e6f4fb,#10314a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{touch-action:manipulation} /* ダブルタップでの拡大を止める（ピンチでの拡大・縮小はできる） */
+html{touch-action:manipulation;background:var(--band)} /* 時計まわり（画面最上部）を帯の色にする */ /* ダブルタップでの拡大を止める（ピンチでの拡大・縮小はできる） */
 button,a,input,select,label,.item,.chip{touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh}
 h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
 .band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
 .top{background:var(--band);color:var(--bandInk)}
@@ -771,7 +771,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.13';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.14';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
