@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="小児薬用量">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e4f4fe">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#102c44">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>小児薬用量チェック</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -780,7 +780,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.9';
+const VER='2026.12.11.10';
 $('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
