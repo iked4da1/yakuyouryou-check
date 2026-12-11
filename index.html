@@ -501,7 +501,11 @@ function cands(p,a,b){const f=fr(p),o=[];if(!f)return o;for(let i=Math.floor(a);
 let HID=new Set(load('pedDose.hiddenSpecs.v1',[]));
 const hk=(d,p)=>d.id+'|'+sn(p);
 const vs=d=>d.specs.filter(p=>!HID.has(hk(d,p)));
-const usable=(d,hi,R)=>vs(d).filter(p=>(p.maxUse==null||hi<=p.maxUse+1e-9)&&(!R||!(R.only||[]).length||R.only.includes(sn(p))));
+// 選んだ薬ごとの剤形（規格）の絞り込み：{薬ID:[規格label]}。空・未設定ならすべて
+let PS=load('pedDose.pickSpec.v1',{});const savePS=()=>save('pedDose.pickSpec.v1',PS);
+const psOn=d=>(PS[d.id]||[]).filter(l=>vs(d).some(p=>p.label===l));
+const usable=(d,hi,R)=>{const u=vs(d).filter(p=>(p.maxUse==null||hi<=p.maxUse+1e-9)&&(!R||!(R.only||[]).length||R.only.includes(sn(p))));
+  const L=psOn(d),f=L.length?u.filter(p=>L.includes(p.label)):u;return f.length?f:u}; // 絞った剤形が使えない年齢なら全剤形で出す
 const divisible=(p,c)=>c>0&&(!fr(p)||cands(p,c,c).length>0);
 // 割り切れる量の候補
 function nice(p,a,b){if(!cut(p))return '';const o=cands(p,a,b).slice(0,4).map(v=>fmtC(v)+p.unit);return o.length?'◎ '+o.join('・'):warn('分割ルールに合う量なし')}
@@ -657,10 +661,13 @@ function summary(a,w){
         <td class="n">${x.R.days?x.R.days+'日':'–'}</td></tr>`)})});
   return `<div class="sec" style="border-top:0;padding-top:0"><h3>まとめ（${picks.length}剤）<span class="legend">${[['pw','散・DS'],['lq','シロップ'],['tb','錠'],['tp','テープ'],['sp','坐剤']].map(([k,t])=>`<span class="fx f-${k}">${t}</span>`).join('')}</span></h3><table class="stack"><thead><tr><th>薬剤</th><th>1回量</th><th>1日量</th><th>日数</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
+// 剤形（規格）の切り替えボタン：規格が2つ以上ある薬だけ
+function psChips(d){const v=vs(d);if(v.length<2)return '';const L=psOn(d);
+  return `<div class="chips" role="group" aria-label="剤形"><button type="button" class="chip" data-psall="${esc(d.id)}" aria-pressed="${!L.length}">すべての剤形</button>${v.map(p=>`<button type="button" class="chip" data-ps="${esc(d.id)}" data-psl="${esc(p.label)}" aria-pressed="${L.includes(p.label)}">${esc(sn(p))}</button>`).join('')}</div>`}
 function drugHtml(d,a,w){
   let h=`<article class="dcard" id="d-${esc(d.id)}" data-did="${esc(d.id)}"><div class="dhead"><h2>${esc(d.name)}${d.verified?'<span class="tag">確認済</span>':'<span class="tag w">要確認</span>'}</h2>
    <button class="btn ghost" data-unpick="${esc(d.id)}" aria-label="${esc(d.name)}を外す">外す</button></div>
-   <div class="meta">${esc(d.generic||'')} ・ ${esc(d.form)}${d.maker?' ・ '+esc(d.maker):''}${d.specs.length?` ・ ${SU(d)}`:''}</div>`+pi(d);
+   <div class="meta">${esc(d.generic||'')} ・ ${esc(d.form)}${d.maker?' ・ '+esc(d.maker):''}${d.specs.length?` ・ ${SU(d)}`:''}</div>`+pi(d)+psChips(d);
   if(d.contraAge&&a!=null&&a<d.contraAge-1e-9)h+=`<div class="alert" style="font-weight:700">禁忌：${esc(d.contraText||ageTxt(d.contraAge)+'未満には投与しない')}</div>`;
   if(!d.verified)h+=`<div class="alert" style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${d.updated?'確認後にデータが更新されました。もう一度照合してください。':'未確認のデータです。添付文書と照合してください。'}</span><button class="btn ghost" data-verify="${esc(d.id)}" style="padding:6px 12px;min-height:36px">確認済にする</button></div>`;
   const {rs,hits,sel}=hitsOf(d,a,w);
@@ -681,7 +688,7 @@ function drugHtml(d,a,w){
 // よく出る処方テンプレート（端末に保存：{name,ids}）。タップで選択中の薬をそのテンプレートに置き換える
 const TKEY='pedDose.templates.v1';let tpls=load(TKEY,[]),tplDel=false;
 function renderTpl(){const el=$('#tpl');if(!el)return;
-  const same=t=>t.ids.length===picks.length&&t.ids.every(x=>picks.includes(x));
+  const sp=id=>JSON.stringify([...((PS[id])||[])].sort()),same=t=>t.ids.length===picks.length&&t.ids.every(x=>picks.includes(x))&&t.ids.every(id=>sp(id)===JSON.stringify([...((t.specs||{})[id]||[])].sort()));
   let h=tpls.map((t,i)=>`<button type="button" class="chip${tplDel?' tdel':''}" data-tpl="${i}" aria-pressed="${!tplDel&&same(t)}">${tplDel?'✕ ':''}${esc(t.name)}</button>`).join('');
   if(picks.length>1&&!tplDel&&!tpls.some(same))h+=`<button type="button" class="chip" data-tpladd="1">＋ 今の${picks.length}剤をテンプレートに</button>`;
   if(tpls.length)h+=`<button type="button" class="chip" data-tpledit="1" aria-pressed="${tplDel}">${tplDel?'削除を終わる':'✎'}</button>`;
@@ -838,7 +845,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.22';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.23';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
@@ -849,21 +856,24 @@ async function checkUpdate(){
     b.onclick=()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));document.body.appendChild(b)}catch(e){}
 }
 checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
-$('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();picks=[];savePicks();renderAll();$('#age').focus()};
+$('#clr').onclick=()=>{$('#age').value='';$('#wt').value='';savePt();picks=[];savePicks();PS={};savePS();renderAll();$('#age').focus()};
 document.addEventListener('input',e=>{if(e.target.id==='q')renderList()}); // #qは差し替えることがあるので委任で受ける
 $('#tab-calc').onclick=()=>switchTab('calc');$('#tab-master').onclick=()=>switchTab('master');
 $('#newDrug').onclick=()=>{editFrom='master';openEditor(null)};
 document.addEventListener('click',e=>{
   const it=e.target.closest('.item');if(it){const id=it.dataset.id;
-    if(picks.includes(id))picks=picks.filter(x=>x!==id);else{picks.push(id);if($('#q').value)resetQ()}
+    if(picks.includes(id))picks=picks.filter(x=>x!==id);else{picks.push(id);delete PS[id];savePS();if($('#q').value)resetQ()}
     savePicks();renderList();renderRes();return}
   const up=e.target.closest('[data-unpick]');if(up){picks=picks.filter(x=>x!==up.dataset.unpick);savePicks();renderList();renderRes();return}
+  const pa=e.target.closest('[data-psall]');if(pa){delete PS[pa.dataset.psall];savePS();renderRes();return}
+  const pb=e.target.closest('[data-ps]');if(pb){const id=pb.dataset.ps,l=pb.dataset.psl,d=drugs.find(x=>x.id===id);let L=d?psOn(d):[];
+    L=L.includes(l)?L.filter(x=>x!==l):[...L,l];if(!L.length||(d&&L.length>=vs(d).length))delete PS[id];else PS[id]=L;savePS();renderRes();return}
   const tp=e.target.closest('[data-tpl]');if(tp){const t=tpls[+tp.dataset.tpl];if(!t)return;
     if(tplDel){if(confirm(`テンプレート「${t.name}」を削除しますか？`)){tpls.splice(+tp.dataset.tpl,1);save(TKEY,tpls);if(!tpls.length)tplDel=false;renderTpl()}return}
-    const ids=t.ids.filter(id=>drugs.some(x=>x.id===id));picks=ids;savePicks();if($('#q').value)resetQ();renderList();renderRes();
+    const ids=t.ids.filter(id=>drugs.some(x=>x.id===id));picks=ids;savePicks();PS={};ids.forEach(id=>{const L=(t.specs||{})[id];if(L&&L.length)PS[id]=[...L]});savePS();if($('#q').value)resetQ();renderList();renderRes();
     if(ids.length<t.ids.length)alert('このテンプレートの薬のうち、削除された薬は外しました');return}
   if(e.target.closest('[data-tpladd]')){const nm=(prompt('テンプレートの名前（例：かぜ・咳）',picks.map(id=>(drugs.find(x=>x.id===id)||{}).name||'').map(n=>n.replace(/[（(].*$/,'')).slice(0,2).join('＋'))||'').trim();
-    if(!nm)return;tpls.push({name:nm,ids:[...picks]});save(TKEY,tpls);renderTpl();return}
+    if(!nm)return;const sx={};picks.forEach(id=>{const d=drugs.find(x=>x.id===id);const L=d?psOn(d):[];if(L.length)sx[id]=L});tpls.push({name:nm,ids:[...picks],specs:sx});save(TKEY,tpls);renderTpl();return}
   if(e.target.closest('[data-tpledit]')){tplDel=!tplDel;renderTpl();return}
   const ch=e.target.closest('.chip');if(ch){ind[ch.dataset.did]=ch.dataset.ind;save('pedDose.ind.v1',ind);renderRes();return}
   const vf=e.target.closest('[data-verify]');if(vf){const d=drugs.find(x=>x.id===vf.dataset.verify);if(d){d.verified=!d.verified;d.updated=false;d.verifiedAt=d.verified?new Date().toISOString().slice(0,10):null;save(KEY,drugs);renderAll()}return}
