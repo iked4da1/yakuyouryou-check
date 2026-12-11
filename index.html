@@ -387,8 +387,8 @@ const DEFAULTS=[
  {id:'s38',name:'ビオフェルミン配合散',alias:'ラクトミン',generic:'ラクトミン・糖化菌',form:'散剤・DS',cu:'g',
   specs:[S_({label:'配合散',mg:1,unit:'g',yj:'2316012A1132'})],
   rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:3,max:9,times:3,note:'1日3〜9gを3回に分割。年齢、症状により適宜増減'})],
-  adult:9,
-  memo:SRC+'この薬は量を「製剤のg」で登録している（成分は1g中ラクトミン6ミリグラム・糖化菌4ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量は3〜9gの幅があり、換算は上限9gから）。アミノフィリン、イソニアジドとの配合で着色することがあるので配合を避けることが望ましい。生菌製剤なので開封後は湿気を避けて保存。'},
+  adult:9,adultMin:3,
+  memo:SRC+'この薬は量を「製剤のg」で登録している（成分は1g中ラクトミン6ミリグラム・糖化菌4ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量3〜9gの下限〜上限で換算）。アミノフィリン、イソニアジドとの配合で着色することがあるので配合を避けることが望ましい。生菌製剤なので開封後は湿気を避けて保存。'},
  {id:'s39',name:'オラスポア小児用ドライシロップ10%',alias:'セフロキサジン',generic:'セフロキサジン水和物',form:'散剤・DS',
   specs:[S_({label:'DS10%',mg:100,unit:'g',yj:'6132006R1093'})],
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:30,max:30,times:3,note:'1日量を3回に分割、用時懸濁。症状に応じて適宜増減'})],
@@ -398,8 +398,7 @@ const DEFAULTS=[
   rules:[R_({label:'小児',ageTo:15,kind:'mgkg',basis:'day',min:20,max:40,times:3,maxDayKg:90,note:'1日量を3〜4回に分割。1日量は最大90mg/kgを超えない'}),
          R_({label:'成人',ageFrom:15,kind:'mg',basis:'dose',min:250,max:250,times:3,note:'1日3〜4回。年齢、症状により適宜増減'}),
          R_({label:'ピロリ除菌（3剤併用）',ageFrom:15,kind:'mg',basis:'dose',min:750,max:750,times:2,days:7,fold:true,note:'クラリスロマイシン1回200mg・ランソプラゾール1回30mg（またはラベプラゾール10mg）と同時に1日2回、7日間'})],
-  adult:1000,
-  memo:SRC+'1g中アモキシシリンとして200mg（力価）。咽頭・喉頭炎、扁桃炎、急性気管支炎、中耳炎は「抗微生物薬適正使用の手引き」を参照し投与の必要性を判断。高度の腎障害では減量・投与間隔をあける。低出生体重児・新生児は臨床試験なし。成人1日量（換算用）は1回250mg×4回＝1000mgで登録。'},
+  memo:SRC+'1g中アモキシシリンとして200mg（力価）。咽頭・喉頭炎、扁桃炎、急性気管支炎、中耳炎は「抗微生物薬適正使用の手引き」を参照し投与の必要性を判断。高度の腎障害では減量・投与間隔をあける。低出生体重児・新生児は臨床試験なし。'},
  {id:'s41',name:'テプレノン細粒10%',maker:'YD',alias:'セルベックス',generic:'テプレノン',form:'散剤・DS',
   specs:[S_({label:'細粒10%',mg:100,unit:'g',yj:'2329012C1344'})],
   rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:150,max:150,times:3,note:'細粒1.5gを1日3回に分けて食後。年齢、症状により適宜増減'})],
@@ -408,14 +407,14 @@ const DEFAULTS=[
  {id:'s42',name:'ミヤBM細粒',alias:'宮入菌 酪酸菌',generic:'酪酸菌（宮入菌）',form:'散剤・DS',cu:'g',
   specs:[S_({label:'細粒',mg:1,unit:'g',yj:'2316009C1026'})],
   rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:1.5,max:3,times:3,note:'1日1.5〜3gを3回に分割。年齢、症状により適宜増減'})],
-  adult:3,
-  memo:SRC+'この薬は量を「製剤のg」で登録している（1g中に宮入菌末40ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量は1.5〜3gの幅があり、換算は上限3gから）。'},
+  adult:3,adultMin:1.5,
+  memo:SRC+'この薬は量を「製剤のg」で登録している（1g中に宮入菌末40ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量1.5〜3gの下限〜上限で換算）。'},
  {id:'s43',name:'ラックビー微粒N',alias:'ビフィズス菌',generic:'ビフィズス菌',form:'散剤・DS',cu:'g',
   specs:[S_({label:'微粒N',mg:1,unit:'g',yj:'2316014B1030'})],
   rules:[R_({label:'成人',ageFrom:15,kind:'mg',basis:'day',min:3,max:6,times:3,note:'1日3〜6gを3回に分割。年齢、症状により適宜増減'})],
-  adult:6,
-  memo:SRC+'この薬は量を「製剤のg」で登録している（1g中ビフィズス菌10ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量は3〜6gの幅があり、換算は上限6gから）。生菌製剤のため吸湿に注意（分包時は気密容器で低湿度保存）。'},
-].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:32,...d}));
+  adult:6,adultMin:3,
+  memo:SRC+'この薬は量を「製剤のg」で登録している（1g中ビフィズス菌10ミリグラム）。添付文書の用量は成人のみ（小児は年齢、症状により適宜増減）。小児は成人1日量からの換算を参考に（成人1日量3〜6gの下限〜上限で換算）。生菌製剤のため吸湿に注意（分包時は気密容器で低湿度保存）。'},
+].map(d=>({verified:false,adult:null,yj:[],piUrl:'',rev:33,...d}));
 const REMOVED=['s3','s12','s17','s18','s5']; // s3: ムコダインDS→カルボシステインDS「タカタ」(s20)へ。s5: カルボシステインシロップをs20に統合 // 統合して無くなったサンプル
 
 const $=s=>document.querySelector(s);
@@ -559,6 +558,8 @@ function calc(d,R,w){
 }
 // 回数が幅で書かれている場合（times空欄＋メモに「1日1〜3回」等）
 const freqTxt=R=>{const m=String(R.note||'').match(/1日(\d+〜\d+)回/);return m?`1日${m[1]}回`:''};
+// 用量ルール自体の1日上限（maxDay・maxDayKg の小さい方）
+const rcap=(R,w)=>{const c=[];if(R.maxDay)c.push({mg:R.maxDay,lab:`1日上限 ${r(R.maxDay)}mg`});if(R.maxDayKg&&w)c.push({mg:R.maxDayKg*w,lab:`1日上限 ${r(R.maxDayKg)}mg/kg（${r(R.maxDayKg*w,1)}mg）`});return c.length?c.reduce((a,b)=>b.mg<a.mg?b:a):null};
 function ruleCard(d,R,w){
   const c=calc(d,R,w);
   let h=`<div class="sec"><h3>${R.ind?`<span class="indtag">${esc(R.ind)}</span>`:''}${R.label?esc(R.label)+'：':''}${esc(condTxt(R))}　<span class="hint">${kindTxt(d,R)}${R.times?` × ${R.times}回/日`:freqTxt(R)?` × ${freqTxt(R)}`:''}${R.days?` × ${R.days}日`:''}${(R.only||[]).length?` ・ ${esc(R.only.join('/'))}`:''}</span></h3>`;
@@ -568,7 +569,8 @@ function ruleCard(d,R,w){
   if(c.day&&R.times!==1)h+=amt(d,c.day[0],c.day[1],R.times?`1日量（${R.times}回）`:'1日量',R);
   if(c.day&&R.days&&R.days>1)h+=amt(d,c.day[0]*R.days,c.day[1]*R.days,`${R.days}日分の総量`,R);
   h+='</div>';
-  if(!R.times&&c.cap)h+=`<div class="note">${esc(c.cap.lab)}${d.specs.length===1?` ＝ ${r(c.cap.mg/d.specs[0].mg,ud(d.specs[0].unit))}${esc(d.specs[0].unit)}/日`:''}</div>`;
+  const rc=rcap(R,w),ac=R.times?(rc&&!c.alerts.some(x=>x.startsWith(rc.lab))?rc:null):c.cap;
+  if(ac)h+=`<div class="note">${esc(ac.lab)}${d.specs.length===1?` ＝ ${r(ac.mg/d.specs[0].mg,ud(d.specs[0].unit))}${esc(d.specs[0].unit)}/日`:''}</div>`;
   if(R.note)h+=`<div class="note">${esc(R.note)}</div>`;
   c.alerts.forEach(a=>h+=`<div class="alert">${esc(a)}</div>`);
   return h+'</div>';
@@ -601,11 +603,13 @@ function pi(d){const L=[];
 function formula(d,a,open){
   if(!d.adult||a==null)return '';
   const H=[[0.25,1/6,'1/6'],[0.5,1/5,'1/5'],[1,1/4,'1/4'],[3,1/3,'1/3'],[7.5,1/2,'1/2'],[12,2/3,'2/3']];
-  let hv=null;for(const x of H)if(a>=x[0])hv=x;const aug=a>=1?(a*4+20)/100*d.adult:null;
+  // 成人1日量に幅がある薬（adultMin）は下限〜上限で換算する
+  const lo=d.adultMin&&d.adultMin<d.adult?d.adultMin:d.adult,f=k=>rt(lo*k,d.adult*k,1)+'mg';
+  let hv=null;for(const x of H)if(a>=x[0])hv=x;const ak=a>=1?Math.min((a*4+20)/100,1):null;
   return `<details class="sec"${open?' open':''}><summary><b>成人量からの換算（参考）</b></summary><table><tbody>
-   <tr><td>成人1日量</td><td class="n">${r(d.adult)}mg</td></tr>
-   <tr><td>Augsberger-II式（1歳以上）</td><td class="n">${aug==null?'対象外':r(Math.min(aug,d.adult),1)+'mg/日'}</td></tr>
-   <tr><td>von Harnack表</td><td class="n">${hv?`${hv[2]} ＝ ${r(d.adult*hv[1],1)}mg/日`:'3ヶ月未満は対象外'}</td></tr></tbody></table></details>`;
+   <tr><td>成人1日量</td><td class="n">${f(1)}</td></tr>
+   <tr><td>Augsberger-II式（1歳以上）</td><td class="n">${ak==null?'対象外':f(ak)+'/日'}</td></tr>
+   <tr><td>von Harnack表</td><td class="n">${hv?`${hv[2]} ＝ ${f(hv[1])}/日`:'3ヶ月未満は対象外'}</td></tr></tbody></table></details>`;
 }
 const PICK='pedDose.picks.v1';
 const savePicks=()=>save(PICK,picks);
@@ -647,7 +651,7 @@ function summary(a,w){
     (hits.some(x=>!x.R.fold)?hits.filter(x=>!x.R.fold):hits).forEach(x=>{const c=calc(d,x.R,w);
       rows.push(`<tr><td><a href="#d-${esc(d.id)}">${esc(d.name)}</a>${x.R.ind||x.R.label?`<div class="s hint">${esc([x.R.ind,x.R.label].filter(Boolean).join(' '))}</div>`:''}</td>
         <td>${c.dose?U(d,qtxt(d,c.dose[0],c.dose[1],x.R)):'–'}</td>
-        <td>${c.day?U(d,qtxt(d,c.day[0],c.day[1],x.R))+(x.R.times?`<div class="s hint">分${x.R.times}</div>`:freqTxt(x.R)?`<div class="s hint">${esc(freqTxt(x.R))}</div>`:''):freqTxt(x.R)?`<span class="hint">${esc(freqTxt(x.R))}</span>`:'–'}</td>
+        <td>${c.day?U(d,qtxt(d,c.day[0],c.day[1],x.R))+(x.R.times?`<div class="s hint">分${x.R.times}</div>`:freqTxt(x.R)?`<div class="s hint">${esc(freqTxt(x.R))}</div>`:'')+((rc=>rc&&rc.mg>c.day[1]+1e-9?`<div class="s hint">上限 ${U(d,qtxt(d,rc.mg,rc.mg,x.R))}</div>`:'')(rcap(x.R,w))):freqTxt(x.R)?`<span class="hint">${esc(freqTxt(x.R))}</span>`:'–'}</td>
         <td class="n">${x.R.days?x.R.days+'日':'–'}</td></tr>`)})});
   return `<div class="sec" style="border-top:0;padding-top:0"><h3>まとめ（${picks.length}剤）<span class="legend">${[['pw','散・DS'],['lq','シロップ'],['tb','錠'],['tp','テープ'],['sp','坐剤']].map(([k,t])=>`<span class="fx f-${k}">${t}</span>`).join('')}</span></h3><table class="stack"><thead><tr><th>薬剤</th><th>1回量</th><th>1日量</th><th>日数</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
@@ -806,7 +810,7 @@ function submitEditor(e){
       maxDose:v(el,'rxd'),maxDay:v(el,'rxy'),maxDayKg:v(el,'rxk'),note:el.querySelector('.rm').value.trim(),
       only:el.querySelector('.ro').value.split(/[,、，]/).map(t=>t.trim()).filter(Boolean),fold:el.querySelector('.rf').checked}));
   }
-  const d=norm({id:editing||'d'+Date.now(),name:g('name').trim(),generic:g('generic').trim(),alias:g('alias').trim(),maker:g('maker').trim(),cu:(drugs.find(x=>x.id===editing)||{}).cu,form:g('form'),
+  const d=norm({id:editing||'d'+Date.now(),name:g('name').trim(),generic:g('generic').trim(),alias:g('alias').trim(),maker:g('maker').trim(),cu:(drugs.find(x=>x.id===editing)||{}).cu,adultMin:(drugs.find(x=>x.id===editing)||{}).adultMin,form:g('form'),
    specs,noAlt:f.elements.noAlt.checked,
    piUrl:g('piUrl').trim(),rules,rev:99,adult:num(g('adult')),contraAge:(()=>{const t=g('contraAge').normalize('NFKC').trim().match(/^(\d+)(?:\.(\d{1,2}))?$/);return t?(+t[1])+(+(t[2]||0))/12:null})(),contraText:g('contraText').trim(),memo:g('memo').trim(),verified:f.elements.verified.checked});
   const i=drugs.findIndex(x=>x.id===d.id);if(i>=0)drugs[i]=d;else drugs.push(d);
@@ -824,7 +828,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.19';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.20';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
