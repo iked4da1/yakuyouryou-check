@@ -23,10 +23,10 @@
 --warn:#ff7a1a;--warnBg:light-dark(#fff1e6,#3a2312);--ok:light-dark(#0b6e8f,#7fd0ef);--okBg:light-dark(#e6f4fb,#10314a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-/* 引っ張ったときに上に白が見えないよう、外側は帯の色・ページ本体は通常の背景色。ゴムのような伸びも止める */
-html{background:var(--band);overscroll-behavior-y:none;touch-action:manipulation} /* ダブルタップ拡大を止める（ピンチでの拡大・縮小はできる） */
+/* 引っ張ったとき、上には帯の色・下には通常の背景色が見えるようにする（伸びる動き自体は残す） */
+html{background:linear-gradient(var(--band) 50%,var(--bg) 50%) fixed;background-color:var(--bg);touch-action:manipulation} /* ダブルタップ拡大を止める（ピンチでの拡大・縮小はできる） */
 button,a,input,select,label,.item,.chip{touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;min-height:100vh;min-height:100dvh}
 h1,h2,h3{font-family:"Zen Kaku Gothic New","Noto Sans JP",sans-serif;line-height:1.15;margin:0}
 .band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
 .top{background:var(--band);color:var(--bandInk)}
@@ -775,7 +775,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.6';
+const VER='2026.12.11.7';
 // 固定した帯の高さ分、薬カードへのジャンプ位置を下げる
 const setTopH=()=>document.documentElement.style.setProperty('--topH',($('header.top').offsetHeight+8)+'px');setTopH();addEventListener('resize',setTopH);$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
