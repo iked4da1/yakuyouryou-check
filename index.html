@@ -61,6 +61,7 @@ input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .chip{border:1.5px solid var(--band);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;min-height:36px;font-size:14px;font-weight:700;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--band);color:#fff}
+.chip.tdel{border-color:var(--warn);color:var(--warn)}
 .indtag{display:inline-block;background:var(--okBg);color:var(--ok);border-radius:6px;padding:0 6px;margin-right:6px;font-size:14px}
 .fold>summary{color:var(--sub)}
 .dhead .btn{flex:none;white-space:nowrap;padding:8px 12px}
@@ -161,6 +162,7 @@ main.band{padding-top:14px}
     <div>
       <input id="q" name="pd-q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="薬剤名・一般名で検索" style="width:100%">
       <div class="list" id="list"></div>
+      <div class="chips" id="tpl" style="margin:8px 0 0"></div>
     </div>
     <div class="res" id="res"></div>
   </section>
@@ -676,7 +678,15 @@ function drugHtml(d,a,w){
   if(d.memo)h+=`<details class="sec"><summary><b>メモ</b></summary><p style="margin:0;white-space:pre-wrap">${esc(d.memo)}</p></details>`;
   return U(d,h)+`<div class="row"><button class="btn ghost" data-edit="${esc(d.id)}">この薬剤を編集</button></div></article>`;
 }
-function renderRes(){
+// よく出る処方テンプレート（端末に保存：{name,ids}）。タップで選択中の薬をそのテンプレートに置き換える
+const TKEY='pedDose.templates.v1';let tpls=load(TKEY,[]),tplDel=false;
+function renderTpl(){const el=$('#tpl');if(!el)return;
+  const same=t=>t.ids.length===picks.length&&t.ids.every(x=>picks.includes(x));
+  let h=tpls.map((t,i)=>`<button type="button" class="chip${tplDel?' tdel':''}" data-tpl="${i}" aria-pressed="${!tplDel&&same(t)}">${tplDel?'✕ ':''}${esc(t.name)}</button>`).join('');
+  if(picks.length>1&&!tplDel&&!tpls.some(same))h+=`<button type="button" class="chip" data-tpladd="1">＋ 今の${picks.length}剤をテンプレートに</button>`;
+  if(tpls.length)h+=`<button type="button" class="chip" data-tpledit="1" aria-pressed="${tplDel}">${tplDel?'削除を終わる':'✎'}</button>`;
+  el.innerHTML=h;el.hidden=!h}
+function renderRes(){renderTpl();
   const el=$('#res'),ds=picks.map(id=>drugs.find(x=>x.id===id)).filter(Boolean);
   if(!ds.length){el.innerHTML='<p class="empty">検索欄に薬剤名を入れて、出てきた候補をタップしてください（複数選べます）。<br>薬剤は右上の⚙（薬剤マスタ）で追加できます。</p>';return}
   const a=age(),w=wt();
@@ -828,7 +838,7 @@ function switchTab(t){
 // そのため選んだら検索欄を空にしてキーボードを閉じる。続けて探すときは検索欄をタップし直す
 function resetQ(){const q=$('#q');q.value='';q.blur();renderList()}
 // 版数：画面に出して、更新が反映されたか確認できるようにする（変更のたびに上げる）
-const VER='2026.12.11.21';$('#ver').textContent='v'+VER;
+const VER='2026.12.11.22';$('#ver').textContent='v'+VER;
 // 更新チェック：ホーム画面のWebアプリは古い版を使い続けることがあるので、開いた時・戻った時に公開中の版を確かめる
 async function checkUpdate(){
   if(location.protocol==='file:')return;
@@ -848,6 +858,13 @@ document.addEventListener('click',e=>{
     if(picks.includes(id))picks=picks.filter(x=>x!==id);else{picks.push(id);if($('#q').value)resetQ()}
     savePicks();renderList();renderRes();return}
   const up=e.target.closest('[data-unpick]');if(up){picks=picks.filter(x=>x!==up.dataset.unpick);savePicks();renderList();renderRes();return}
+  const tp=e.target.closest('[data-tpl]');if(tp){const t=tpls[+tp.dataset.tpl];if(!t)return;
+    if(tplDel){if(confirm(`テンプレート「${t.name}」を削除しますか？`)){tpls.splice(+tp.dataset.tpl,1);save(TKEY,tpls);if(!tpls.length)tplDel=false;renderTpl()}return}
+    const ids=t.ids.filter(id=>drugs.some(x=>x.id===id));picks=ids;savePicks();if($('#q').value)resetQ();renderList();renderRes();
+    if(ids.length<t.ids.length)alert('このテンプレートの薬のうち、削除された薬は外しました');return}
+  if(e.target.closest('[data-tpladd]')){const nm=(prompt('テンプレートの名前（例：かぜ・咳）',picks.map(id=>(drugs.find(x=>x.id===id)||{}).name||'').map(n=>n.replace(/[（(].*$/,'')).slice(0,2).join('＋'))||'').trim();
+    if(!nm)return;tpls.push({name:nm,ids:[...picks]});save(TKEY,tpls);renderTpl();return}
+  if(e.target.closest('[data-tpledit]')){tplDel=!tplDel;renderTpl();return}
   const ch=e.target.closest('.chip');if(ch){ind[ch.dataset.did]=ch.dataset.ind;save('pedDose.ind.v1',ind);renderRes();return}
   const vf=e.target.closest('[data-verify]');if(vf){const d=drugs.find(x=>x.id===vf.dataset.verify);if(d){d.verified=!d.verified;d.updated=false;d.verifiedAt=d.verified?new Date().toISOString().slice(0,10):null;save(KEY,drugs);renderAll()}return}
   if(e.target.id==='onlyTodo'){onlyTodo=e.target.checked;renderMaster();return}
